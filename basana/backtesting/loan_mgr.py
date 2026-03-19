@@ -109,24 +109,8 @@ class LoanManager:
         self._collateral_by_loan.pop(loan_id)
 
     def _get_open_loan(self, loan_id: str) -> lending_base.Loan:
-        loan = self._loans.get(loan_id)
         if not loan:
             raise errors.NotFound("Loan not found")
         if not loan.is_open:
             raise errors.Error("Loan is not open")
         return loan
-
-    def _build_loan_info(self, loan: lending_base.Loan) -> lending_base.LoanInfo:
-        outstanding_interest = ValueMap()
-        if loan.is_open:
-            outstanding_interest += loan.calculate_interest(
-                self._ctx.dispatcher.now(), self._ctx.prices
-            )
-            outstanding_interest.truncate(self._ctx.config)
-            outstanding_interest.prune()
-
-        return lending_base.LoanInfo(
-            id=loan.id, is_open=loan.is_open, borrowed_symbol=loan.borrowed_symbol,
-            borrowed_amount=loan.borrowed_amount, outstanding_interest=outstanding_interest,
-            paid_interest=copy.copy(loan.paid_interest)
-        )
