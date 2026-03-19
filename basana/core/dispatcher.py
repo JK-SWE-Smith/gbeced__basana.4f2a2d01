@@ -348,6 +348,7 @@ class BacktestingDispatcher(EventDispatcher):
             await super().run(stop_signals=stop_signals)
 
     @property
+    @property
     def now_available(self) -> bool:
         return self._last_dt is not None
 
