@@ -119,12 +119,6 @@ class VolumeShareImpact(LiquidityStrategy):
         # impact = (used_liquidity / (used_liquidity + available_liquidity)) ** 2 * price_impact
         assert used_liquidity >= Decimal(0), f"Invalid used_liquidity {used_liquidity}"
         assert used_liquidity <= self._total_liquidity, f"used_liquidity {used_liquidity} too high"
-
-        if used_liquidity == Decimal(0):
-            ret = Decimal(0)
-        else:
-            used_pct = used_liquidity / self._total_liquidity
-            ret = used_pct ** Decimal(2) * self._price_impact_pct
         return ret
 
     @property
