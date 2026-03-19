@@ -62,10 +62,6 @@ class ExchangeOrder(metaclass=abc.ABCMeta):
     def validate(self, pair_info: PairInfo):
         if self.amount <= Decimal(0):
             raise errors.Error("Amount must be > 0")
-        if self.amount != helpers.truncate_decimal(self.amount, pair_info.base_precision):
-            raise errors.Error(
-                "{} exceeds maximum precision of {} decimal digits".format(self.amount, pair_info.base_precision)
-            )
 
     @abc.abstractmethod
     def create_order(self, id: str) -> orders.Order:
