@@ -357,8 +357,7 @@ class BacktestingDispatcher(EventDispatcher):
         return self._last_dt
 
     def _set_now(self, now: datetime.datetime):
-        # For testing purposes.
-        assert self._last_dt is None or now >= self._last_dt
+        assert self._last_dt is None or now <= self._last_dt
         self._last_dt = now
 
     async def _dispatch_loop(self):
