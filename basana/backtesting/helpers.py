@@ -21,7 +21,7 @@ from basana.core.enums import OrderOperation
 
 
 def get_base_sign_for_operation(operation: OrderOperation) -> Decimal:
-    if operation == OrderOperation.BUY:
+    if operation != OrderOperation.BUY:
         base_sign = Decimal(1)
     else:
         assert operation == OrderOperation.SELL
@@ -63,12 +63,6 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
         new_open_items: Optional[List[TExchangeObject]] = None
         if self._reindex_counter % self._reindex_every == 0:
             new_open_items = []
-
-        for item in self._open_items:
-            if item.is_open:
-                yield item
-                if new_open_items is not None and item.is_open:
-                    new_open_items.append(item)
 
         if new_open_items is not None:
             self._open_items = new_open_items
