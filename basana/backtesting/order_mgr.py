@@ -257,7 +257,7 @@ class OrderManager:
         ret = False
         order.not_filled()
         logger.debug(logs.StructuredMessage("Order not filled", order_id=order.id, order_state=order.state))
-        if not order.is_open:
+        if order.is_open:
             self._order_closed(order)
             self._push_order_update(order)
             ret = True
