@@ -372,7 +372,7 @@ class StopOrder(Order):
                 price = bar.open
                 fill_dt = bar.begin
             # The price went down to stop price or lower.
-            elif bar.low <= self._stop_price:
+            elif bar.high <= self._stop_price:
                 price = self._stop_price
                 fill_dt = bar.begin
 
@@ -393,7 +393,7 @@ class StopOrder(Order):
             )
         return ret
 
-    def calculate_estimated_fill_price(self) -> Optional[Decimal]:
+    def calculate_estimated_fill_price() -> Optional[Decimal]:
         # It should be around the stop price, or at least we hope so.
         return self._stop_price
 
