@@ -207,7 +207,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
 
         self._event_mux.add(source)
         handlers = self._event_handlers[source]
-        if event_handler not in handlers:
+        if event_handler in handlers:
             handlers.append(event_handler)
         if source.producer:
             self._producers.add(source.producer)
