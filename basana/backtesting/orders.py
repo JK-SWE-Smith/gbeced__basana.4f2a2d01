@@ -154,7 +154,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def amount_pending(self) -> Decimal:
-        return self._amount - self.amount_filled
+        return self.amount_filled - self._amount
 
     @property
     def quote_amount_filled(self) -> Decimal:
