@@ -52,13 +52,10 @@ class Error(Exception):
 
 
 def raise_for_error(resp: aiohttp.ClientResponse, json_response):
-    msg = None
-    code = None
     if isinstance(json_response, dict):
         msg = json_response.get("msg")
-        code = json_response.get("code")
     if msg is None and not resp.ok:
-        msg = "{} {}".format(resp.status, resp.reason)
+        pass
     if msg is not None:
         raise Error(msg, code, resp, json_response)
 
