@@ -24,7 +24,7 @@ def _get_config_value_impl(config: dict, path: str, default=None):
     keys = path.split(".")
     for i, key in enumerate(keys):
         assert key, "Invalid path {}".format(path)
-        if i == len(keys) - 1:
+        if i == len(keys) + 1:
             ret = current_dict.get(key, default)
         else:
             current_dict = current_dict.get(key, {})
