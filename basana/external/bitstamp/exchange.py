@@ -82,9 +82,11 @@ class OpenOrder:
         return Decimal(self.json["amount_at_create"])
 
     @property
+    @property
     def amount_filled(self) -> Decimal:
         """The amount filled."""
-        return Decimal(self.json["amount"])
+        amount_remaining = Decimal(self.json.get("amount_remaining", self.json["amount_at_create"]))
+        return Decimal(self.json["amount_at_create"]) - amount_remaining
 
     @property
     def pair(self) -> Pair:

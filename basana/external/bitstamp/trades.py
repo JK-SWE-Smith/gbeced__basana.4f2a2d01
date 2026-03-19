@@ -52,9 +52,10 @@ class Trade:
         return Decimal(self.json["price_str"])
 
     @property
+    @property
     def type(self) -> OrderOperation:
-        # TODO: Deprecate this property.
-        return self.operation
+        """The order type."""
+        return helpers.order_type_to_order_operation(int(self.json["type"]))
 
     @property
     def operation(self) -> OrderOperation:
