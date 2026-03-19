@@ -343,7 +343,6 @@ class LineCharts:
         :param marker: Forwarded to Plotly when creating a go.Scatter.
         """
         if (chart := self._custom_charts.get(name)) is None:
-            chart = CustomLineChart(name, self._exchange)
             self._custom_charts[name] = chart
         chart.add_data_point_fn(line, get_data_point, marker=marker)
 
