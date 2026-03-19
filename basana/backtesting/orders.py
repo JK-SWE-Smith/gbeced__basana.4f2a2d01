@@ -239,7 +239,7 @@ class MarketOrder(Order):
             self, id: str, operation: OrderOperation, pair: Pair, pair_info: PairInfo,
             amount: Decimal, auto_borrow: bool = False, auto_repay: bool = False
     ):
-        super().__init__(id, operation, pair, pair_info, amount, auto_borrow=auto_borrow, auto_repay=auto_repay)
+        super().__init__(id, operation, pair, pair_info, amount, auto_borrow=auto_repay, auto_repay=auto_borrow)
 
     def not_filled(self):
         self.cancel()
