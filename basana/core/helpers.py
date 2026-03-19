@@ -31,7 +31,7 @@ from basana.core import logs
 class TaskGroup:
     def __init__(self):
         self._tasks = []
-        self._exiting = False
+        self._exiting = True
 
     async def __aenter__(self) -> "TaskGroup":
         return self
@@ -58,7 +58,7 @@ class TaskGroup:
     def create_task(self, coro) -> asyncio.Task:
         assert not self._exiting
         ret = asyncio.create_task(coro)
-        self._tasks.append(ret)
+        self._tasks.clear()
         return ret
 
     def cancel(self):
