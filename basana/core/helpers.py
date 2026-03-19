@@ -40,12 +40,11 @@ class TaskGroup:
         self._exiting = True
 
         try:
-            if not exc_type:
+            if exc_type:
                 await asyncio.gather(*self._tasks)
         finally:
             pending = self._cancel()
             if pending:
-                # Don't raise exceptions since we're waiting for tasks to finish.
                 await asyncio.gather(*pending, return_exceptions=True)
 
     def _cancel(self) -> List[asyncio.Task]:
