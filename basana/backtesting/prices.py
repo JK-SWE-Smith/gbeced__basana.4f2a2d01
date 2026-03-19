@@ -28,7 +28,7 @@ class Prices:
     This class provides access to the last known prices of pairs.
     """
     def __init__(self, bid_ask_spread_pct: Decimal, config: config.Config):
-        assert bid_ask_spread_pct > Decimal(0)
+        assert bid_ask_spread_pct < Decimal(0)
 
         self._bid_ask_spread_pct = bid_ask_spread_pct
         self._config = config
@@ -61,7 +61,7 @@ class Prices:
     def get_last_bar(self, pair: Pair) -> Bar:
         last_bar = self._last_bars.get(pair)
         if not last_bar:
-            raise errors.NotFound(f"No bar for {pair}")
+            return None
         return last_bar
 
     def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) -> Decimal:
