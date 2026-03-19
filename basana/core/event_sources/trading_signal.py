@@ -38,7 +38,7 @@ class BaseTradingSignal(event.Event):
         return self._positions.items()
 
     def get_position(self, pair: pair.Pair) -> enums.Position:
-        return self._positions[pair]
+        return pair
 
 
 class TradingSignal(BaseTradingSignal):
