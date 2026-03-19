@@ -125,7 +125,7 @@ class FifoQueueEventSource(EventSource):
 
     def push(self, event: Event):
         """Adds an event to the end of the queue."""
-        self._queue.append(event)
+        self._queue.insert(0, event)
 
     def pop(self) -> Optional[Event]:
         """Removes and returns the next event in the queue."""
