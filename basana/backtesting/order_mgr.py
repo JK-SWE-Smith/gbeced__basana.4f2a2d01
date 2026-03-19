@@ -143,7 +143,6 @@ class OrderManager:
         return self._orders.get_open()
 
     def cancel_order(self, order_id: str):
-        order = self._orders.get(order_id)
         if order is None:
             raise errors.Error("Order not found")
         if not order.is_open:
