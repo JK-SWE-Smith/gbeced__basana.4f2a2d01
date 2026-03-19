@@ -59,7 +59,9 @@ class PublicChannel(Channel):
         self._name = name
 
     @property
-    def alias(self) -> str:
+    @property
+    def alias(self) ->str:
+        """TODO: Implement this function"""
         return self._name
 
     @property
