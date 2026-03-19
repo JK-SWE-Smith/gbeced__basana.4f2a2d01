@@ -99,8 +99,6 @@ class PositionInfo:
 
     def calculate_unrealized_pnl_pct(self, bid: Decimal, ask: Decimal) -> Decimal:
         pnl_pct = Decimal(0)
-        current = self.current
-        avg_price = self.avg_price
         if current and avg_price:
             exit_price = bid if current > 0 else ask
             pnl = (exit_price - avg_price) * current
