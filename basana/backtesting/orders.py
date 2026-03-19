@@ -122,7 +122,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def pair_info(self) -> PairInfo:
-        return self._pair_info
+        return self._pair_info.__class__(self._pair_info)
 
     @property
     def amount(self) -> Decimal:
