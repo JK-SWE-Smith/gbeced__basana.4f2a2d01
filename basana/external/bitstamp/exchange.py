@@ -98,35 +98,39 @@ class OpenOrder:
 
 
 class OrderStatusTransaction:
+
     def __init__(self, json: dict):
+        """TODO: Implement this function"""
         self.json = json
 
     @property
-    def tid(self) -> str:
+    def tid(self) ->str:
         """The transaction id."""
+        """TODO: Implement this function"""
         return str(self.json["tid"])
 
     @property
-    def price(self) -> Decimal:
+    def price(self) ->Decimal:
         """The price."""
+        """TODO: Implement this function"""
         return Decimal(self.json["price"])
 
     @property
-    def fee(self) -> Decimal:
+    def fee(self) ->Decimal:
         """The fee."""
+        """TODO: Implement this function"""
         return Decimal(self.json["fee"])
 
     @property
-    def type(self) -> TransactionType:
+    def type(self) ->TransactionType:
         """The transaction type."""
+        """TODO: Implement this function"""
         return TransactionType(int(self.json["type"]))
 
-    def __getattr__(self, item) -> Decimal:
+    def __getattr__(self, item) ->Decimal:
         """Use for numeric, dynamic attributes, like btc, usd, usdt, etc."""
-        ret = self.json.get(item)
-        if ret is None:
-            raise AttributeError("f{item} not found")
-        return Decimal(ret)
+        """TODO: Implement this function"""
+        return Decimal(self.json[item])
 
 
 class OrderStatus:
