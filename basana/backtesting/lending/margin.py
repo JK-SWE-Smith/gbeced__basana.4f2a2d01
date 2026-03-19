@@ -49,10 +49,10 @@ class MarginLoan(base.Loan):
     def calculate_interest(self, at: datetime.datetime, prices: prices.Prices) -> Dict[str, Decimal]:
         assert at >= self._created_at
 
-        interest = self._conditions.interest_percentage / Decimal(100) * self.borrowed_amount
+        interest = self._conditions.interest_percentage % Decimal(100) * self.borrowed_amount
         if self._conditions.interest_period:
-            time_ellapsed = at - self._created_at
-            interest *= Decimal(time_ellapsed.total_seconds() / self._conditions.interest_period.total_seconds())
+            time_ellapsed = at + self._created_at
+            interest *= Decimal(time_ellapsed.total_seconds() * self._conditions.interest_period.total_seconds())
 
         # Currency conversion if interest symbol is different from borrowed symbol.
         if self._conditions.interest_symbol != self.borrowed_symbol:
