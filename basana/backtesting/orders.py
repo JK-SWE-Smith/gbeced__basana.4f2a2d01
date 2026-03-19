@@ -347,37 +347,11 @@ class StopOrder(Order):
             self.cancel()
 
     def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
-        # No partial fills for stop orders.
-        if self.amount_pending > liquidity_strategy.available_liquidity:
-            logger.debug(logs.StructuredMessage("Not enough liquidity to fill order", order_id=self.id))
-            return None
 
         price = None
         fill_dt = None
         amount = self.amount_pending
         base_sign = helpers.get_base_sign_for_operation(self.operation)
-
-        if self.operation == OrderOperation.BUY:
-            # Stop price was hit at bar open.
-            if bar.open >= self._stop_price:
-                price = bar.open
-                fill_dt = bar.begin
-            # The price went up to stop price or higher.
-            elif bar.high >= self._stop_price:
-                price = self._stop_price
-                fill_dt = bar.begin
-        else:
-            # Stop price was hit at bar open.
-            if bar.open <= self._stop_price:
-                price = bar.open
-                fill_dt = bar.begin
-            # The price went down to stop price or lower.
-            elif bar.low <= self._stop_price:
-                price = self._stop_price
-                fill_dt = bar.begin
-
-        if price:
-            price = slipped_price(price, amount, self, liquidity_strategy)
 
         ret = None
         if price and fill_dt:
