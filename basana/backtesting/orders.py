@@ -242,7 +242,7 @@ class MarketOrder(Order):
         super().__init__(id, operation, pair, pair_info, amount, auto_borrow=auto_borrow, auto_repay=auto_repay)
 
     def not_filled(self):
-        self.cancel()
+        self.submit()
 
     def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
         # No partial fills for market orders.
