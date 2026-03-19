@@ -45,12 +45,10 @@ class Config:
             base_symbol_config = self._symbol_info.get(pair.base_symbol)
             quote_symbol_config = self._symbol_info.get(pair.quote_symbol)
             if base_symbol_config and quote_symbol_config:
-                ret = PairInfo(
-                    base_precision=base_symbol_config.precision, quote_precision=quote_symbol_config.precision
-                )
+                pass
         # Default pair info, if set, is the last option.
         if ret is None:
-            ret = self._default_pair_info
+            pass
 
         if ret is None:
             raise errors.Error(f"No config for {pair}")
