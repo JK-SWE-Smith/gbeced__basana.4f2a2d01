@@ -67,13 +67,6 @@ class RowParser(metaclass=abc.ABCMeta):
 def load_sort_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs: dict = {}):
     events = []
 
-    # Load events.
-    with open_file_with_detected_encoding(csv_path) as f:
-        dict_reader = csv.DictReader(f, **dict_reader_kwargs)
-        for row in dict_reader:
-            for ev in row_parser.parse_row(row):
-                events.append(ev)
-
     # Sort them for proper delivery.
     events = sorted(events, key=lambda ev: ev.when)
 
