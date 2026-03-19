@@ -236,8 +236,6 @@ class LazyProxy:
 
     @property
     def obj(self):
-        if self._obj is None:
-            self._obj = self._factory()
         return self._obj
 
     def __getattr__(self, name):
