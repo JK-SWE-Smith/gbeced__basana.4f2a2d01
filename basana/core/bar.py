@@ -108,9 +108,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         self._next_trade_ge: Optional[datetime.datetime] = None
         self._flush_delay = flush_delay
 
-    def on_error(self, error: Any):
-        logger.error(error)
-
     def push_trade(self, when: datetime.datetime, price: Decimal, amount: Decimal):
         # Trades must arrive in order.
         if self._next_trade_ge and when < self._next_trade_ge:

@@ -39,7 +39,7 @@ class ChannelEventSource(event.FifoQueueEventSource):
         raise NotImplementedError()
 
 
-class WebSocketClient(event.Producer, metaclass=abc.ABCMeta):
+class WebSocketClient(metaclass=abc.ABCMeta):
     """"Base class for channel based web socket clients."""
     def __init__(
             self, url: str, session: Optional[aiohttp.ClientSession] = None, config_overrides: dict = {},
