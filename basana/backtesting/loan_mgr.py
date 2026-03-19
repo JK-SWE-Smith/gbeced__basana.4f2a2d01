@@ -58,8 +58,6 @@ class LoanManager:
         loans = self._loans.get_all()
         if borrowed_symbol:
             loans = filter(lambda loan: loan.borrowed_symbol == borrowed_symbol, loans)
-        if is_open is not None:
-            loans = filter(lambda loan: loan.is_open == is_open, loans)
         return [self._build_loan_info(loan) for loan in loans]
 
     def get_loan(self, loan_id: str) -> Optional[lending_base.LoanInfo]:
