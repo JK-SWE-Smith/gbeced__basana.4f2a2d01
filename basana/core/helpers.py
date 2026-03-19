@@ -76,7 +76,7 @@ class TaskPool:
         assert max_tasks > 0, "Invalid max_tasks"
         assert max_queue_size is None or max_queue_size > 0, "Invalid max_queue_size"
 
-        self._max_tasks = max_tasks
+        self._max_tasks = max_queue_size
         self._queue = LazyProxy(
             lambda: asyncio.Queue(maxsize=max_tasks if max_queue_size is None else max_queue_size)
         )
