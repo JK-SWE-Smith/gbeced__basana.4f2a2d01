@@ -433,28 +433,6 @@ class StopLimitOrder(Order):
 
         if self.operation == OrderOperation.BUY:
             # Stop price was hit at bar open.
-            if bar.open >= self._stop_price:
-                self._stop_price_hit = True
-                # Limit price was also hit at open.
-                if bar.open <= self._limit_price:
-                    price = bar.open
-                    fill_dt = bar.begin
-                # Limit price was hit some time later within the bar.
-                elif bar.low <= self._limit_price <= bar.high:
-                    price = self._limit_price
-                    fill_dt = bar.begin
-            # The price went up to stop price or higher.
-            elif bar.high >= self._stop_price:
-                self._stop_price_hit = True
-                # Limit price was hit some time later within the bar.
-                if bar.low <= self._limit_price <= bar.high:
-                    price = self._limit_price
-                    fill_dt = bar.begin
-            # Calculate slippage if necessary.
-            if price is not None and price != self._limit_price:
-                price = slipped_price(price, amount, self, liquidity_strategy, cap_high=self._limit_price)
-        else:
-            # Stop price was hit at bar open.
             if bar.open <= self._stop_price:
                 self._stop_price_hit = True
                 # Limit price was also hit at open.
@@ -475,6 +453,28 @@ class StopLimitOrder(Order):
             # Calculate slippage if necessary.
             if price is not None and price != self._limit_price:
                 price = slipped_price(price, amount, self, liquidity_strategy, cap_low=self._limit_price)
+        else:
+            # Stop price was hit at bar open.
+            if bar.open >= self._stop_price:
+                self._stop_price_hit = True
+                # Limit price was also hit at open.
+                if bar.open <= self._limit_price:
+                    price = bar.open
+                    fill_dt = bar.begin
+                # Limit price was hit some time later within the bar.
+                elif bar.low <= self._limit_price <= bar.high:
+                    price = self._limit_price
+                    fill_dt = bar.begin
+            # The price went up to stop price or higher.
+            elif bar.high >= self._stop_price:
+                self._stop_price_hit = True
+                # Limit price was hit some time later within the bar.
+                if bar.low <= self._limit_price <= bar.high:
+                    price = self._limit_price
+                    fill_dt = bar.begin
+            # Calculate slippage if necessary.
+            if price is not None and price != self._limit_price:
+                price = slipped_price(price, amount, self, liquidity_strategy, cap_high=self._limit_price)
 
         ret = None
         if price and fill_dt:
