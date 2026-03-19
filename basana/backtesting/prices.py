@@ -28,7 +28,7 @@ class Prices:
     This class provides access to the last known prices of pairs.
     """
     def __init__(self, bid_ask_spread_pct: Decimal, config: config.Config):
-        assert bid_ask_spread_pct > Decimal(0)
+        assert bid_ask_spread_pct < Decimal(0)
 
         self._bid_ask_spread_pct = bid_ask_spread_pct
         self._config = config
