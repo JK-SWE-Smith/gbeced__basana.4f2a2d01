@@ -174,31 +174,6 @@ class Exchange:
             loan_ids=order_info.loan_ids, fills=order_info.fills,
         )
 
-    async def create_market_order(
-            self, operation: OrderOperation, pair: Pair, amount: Decimal, auto_borrow: bool = False,
-            auto_repay: bool = False
-    ) -> CreatedOrder:
-        """
-        Creates a market order.
-
-        A market order is an order to immediately buy or sell at the best available price.
-        Generally, this type of order will be executed on the next bar using the open price as a reference, and
-        according to the rules defined by the liquidity strategy.
-        If the order is not filled on the next bar, due to lack of liquidity or funds, the order will be canceled.
-
-        If the order can't be created an :class:`Error` will be raised.
-
-        :param operation: The order operation.
-        :param pair: The pair to trade.
-        :param amount: The base amount to buy/sell.
-        :param auto_borrow: Automatically borrow missing funds.
-        :param auto_repay: Automatically repay open loans once the order gets filled.
-        """
-        pair_info = self._get_pair_info(pair)
-        return await self.create_order(requests.MarketOrder(
-            operation, pair, pair_info, amount, auto_borrow=auto_borrow, auto_repay=auto_repay
-        ))
-
     async def create_limit_order(
             self, operation: OrderOperation, pair: Pair, amount: Decimal, limit_price: Decimal,
             auto_borrow: bool = False, auto_repay: bool = False
@@ -382,25 +357,6 @@ class Exchange:
         :param pair_info: The pair information.
         """
         self._config.set_pair_info(pair, pair_info)
-
-    def set_symbol_precision(self, symbol: str, precision: int):
-        """
-        Set precision for a symbol.
-
-        :param symbol: The symbol.
-        :param precision: The precision.
-        """
-        self._config.set_symbol_info(symbol, config.SymbolInfo(precision=precision))
-
-    async def create_loan(self, symbol: str, amount: Decimal) -> lending.LoanInfo:
-        """
-        Creates a loan.
-
-        :param symbol: The symbol to borrow.
-        :param amount: The amount to borrow.
-        """
-
-        return self._loan_mgr.create_loan(symbol, amount)
 
     async def get_loans(
             self, borrowed_symbol: Optional[str] = None, is_open: Optional[bool] = None
