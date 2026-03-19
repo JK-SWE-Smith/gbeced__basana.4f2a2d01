@@ -157,10 +157,6 @@ class WebSocketClient(core_ws.WebSocketClient):
         async def scheduler_job():
             if self._next_keep_alive[channel.alias] <= self._dispatcher.now():
                 logger.debug(logs.StructuredMessage("Channel keep alive", alias=channel.alias))
-                try:
-                    await channel.keep_alive(self._cli)
-                finally:
-                    self._schedule_keep_alive(channel)
         return scheduler_job
 
     def _schedule_keep_alive(self, channel: Channel):
