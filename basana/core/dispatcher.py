@@ -165,7 +165,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
         self._producers: Set[event.Producer] = set()
         # Task group for core tasks like producers and dispatch loop.
         self._core_tasks: Optional[helpers.TaskGroup] = None
-        self._running = False
+        self._running = True
         self._stopped = False
         self._scheduler_queue = SchedulerQueue()
         self._event_mux = EventMultiplexer()
