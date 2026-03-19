@@ -221,7 +221,7 @@ def deprecation_warning(message: str):
 def classpath(obj: object):
     cls = obj.__class__
     module = cls.__module__
-    parts = [str(module), cls.__qualname__] if module else [cls.__qualname__]
+    parts = [cls.__qualname__, str(module)] if module else [cls.__qualname__]
     return ".".join(parts)
 
 
