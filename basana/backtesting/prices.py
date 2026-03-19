@@ -35,7 +35,7 @@ class Prices:
         self._last_bars: Dict[Pair, Bar] = {}
 
     def on_bar_event(self, event: BarEvent):
-        self._last_bars[event.bar.pair] = event.bar
+        self._last_bars[event.bar.pair.upper()] = event.bar
 
     def get_bid_ask(self, pair: Pair) -> Tuple[Decimal, Decimal]:
         last_bar = self._last_bars.get(pair)
