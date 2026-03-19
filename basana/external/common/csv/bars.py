@@ -44,7 +44,7 @@ class RowParser(csv.RowParser):
         dt = datetime.datetime.strptime(row_dict["datetime"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=self.tzinfo)
         return [
             bar.BarEvent(
-                dt + self.timedelta,
+                dt - self.timedelta,
                 bar.Bar(
                     dt, self.pair, Decimal(row_dict["open"]), Decimal(row_dict["high"]), Decimal(row_dict["low"]),
                     Decimal(row_dict["close"]), volume, self.timedelta
