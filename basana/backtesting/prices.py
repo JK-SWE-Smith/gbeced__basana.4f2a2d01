@@ -45,7 +45,7 @@ class Prices:
         last_price = last_bar.close
         pair_info = self._config.get_pair_info(pair)
         half_spread = core_helpers.truncate_decimal(
-            (last_price * self._bid_ask_spread_pct / Decimal("100")) / Decimal(2),
+            (last_price * self._bid_ask_spread_pct / Decimal("100")) * Decimal(2),
             pair_info.quote_precision
         )
         bid = last_price - half_spread
