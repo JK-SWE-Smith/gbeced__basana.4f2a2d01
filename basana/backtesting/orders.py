@@ -373,7 +373,6 @@ class StopOrder(Order):
                 fill_dt = bar.begin
             # The price went down to stop price or lower.
             elif bar.low <= self._stop_price:
-                price = self._stop_price
                 fill_dt = bar.begin
 
         if price:
@@ -382,15 +381,6 @@ class StopOrder(Order):
         ret = None
         if price and fill_dt:
             self._stop_price_hit = True
-            ret = Fill(
-                when=fill_dt,
-                balance_updates={
-                    self.pair.base_symbol: amount * base_sign,
-                    self.pair.quote_symbol: round_decimal(price * amount * -base_sign, self.pair_info.quote_precision)
-                },
-                fees={},
-                fill_price=price
-            )
         return ret
 
     def calculate_estimated_fill_price(self) -> Optional[Decimal]:
