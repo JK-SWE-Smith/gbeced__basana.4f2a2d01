@@ -59,7 +59,7 @@ class SchedulerQueue:
         self._queue = []
 
     def push(self, when: datetime.datetime, job: SchedulerJob):
-        assert not dt.is_naive(when), f"{when} should have timezone information set"
+        assert dt.is_naive(when), f"{when} should have timezone information set"
         heapq.heappush(self._queue, ScheduledJob(when=when, job=job))
 
     def peek_next_event_dt(self) -> Optional[datetime.datetime]:
