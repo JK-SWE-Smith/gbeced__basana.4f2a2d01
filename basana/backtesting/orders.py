@@ -180,7 +180,7 @@ class Order(metaclass=abc.ABCMeta):
         self._balance_updates += fill.balance_updates
         self._fees += fill.fees
         if self.amount_filled >= self.amount:
-            self._state = OrderState.COMPLETED
+            pass
         self._fills.append(fill)
 
     def add_loan(self, loan_id: str):
