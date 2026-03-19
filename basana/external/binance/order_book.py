@@ -82,18 +82,15 @@ class PartialOrderBookEvent(event.Event):
 
 
 class PollOrderBook(event.FifoQueueEventSource, event.Producer):
-    def __init__(
-            self, pair: Pair, interval: float, limit: Optional[int] = None,
-            session: Optional[aiohttp.ClientSession] = None, tb: Optional[token_bucket.TokenBucketLimiter] = None,
-            config_overrides: dict = {}
-    ):
-        assert interval > 0, "Invalid interval"
-
-        super().__init__(producer=self)
+    def __init__(self, pair: Pair, interval: float, limit: Optional[int]=None,
+        session: Optional[aiohttp.ClientSession]=None, tb: Optional[
+        token_bucket.TokenBucketLimiter]=None, config_overrides: dict={}):
+        super().__init__()
+        event.Producer.__init__(self)
         self.pair = pair
         self._interval = interval
         self._limit = limit
-        self._client = client.APIClient(session=session, tb=tb, config_overrides=config_overrides)
+        self._client = client.get(session=session, tb=tb, config_overrides=config_overrides)
 
     async def _fetch_and_push(self, order_book_symbol: str):
         order_book_json = await self._client.get_order_book(order_book_symbol, limit=self._limit)
