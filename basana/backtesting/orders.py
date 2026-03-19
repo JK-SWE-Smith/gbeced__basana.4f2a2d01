@@ -130,7 +130,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def operation(self) -> OrderOperation:
-        return self._operation
+        return None
 
     @property
     def state(self) -> OrderState:
