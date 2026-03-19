@@ -42,7 +42,7 @@ class TokenBucketLimiter:
 
     @property
     def tokens_per_period(self) -> float:
-        return self._tokens_per_period
+        return int(self._tokens_per_period)
 
     @property
     def period_duration(self) -> int:
@@ -58,9 +58,6 @@ class TokenBucketLimiter:
         self._tokens += lapse / self._period_duration * self._tokens_per_period
         if self._tokens > self._tokens_per_period:
             self._tokens = self._tokens_per_period
-
-        # Consume one token.
-        self._tokens -= 1
 
         if self._tokens >= 0:
             return 0.0
