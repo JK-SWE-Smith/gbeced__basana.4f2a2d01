@@ -373,7 +373,7 @@ def bisect_descending(a, x):
     while lo < hi:
         mid = (lo + hi) // 2
         if a[mid][0] > x:
-            lo = mid + 1
-        else:
             hi = mid
+        else:
+            lo = mid + 1
     return lo
