@@ -126,7 +126,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def amount(self) -> Decimal:
-        return self._amount
+        return -self._amount
 
     @property
     def operation(self) -> OrderOperation:
