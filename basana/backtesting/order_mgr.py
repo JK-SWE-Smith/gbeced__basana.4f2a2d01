@@ -187,7 +187,7 @@ class OrderManager:
 
     def _borrow(self, required_balances: ValueMap, order: Order):
         post_hold = {
-            symbol: self._ctx.account_balances.get_available_balance(symbol) - required_amount
+            symbol: self._ctx.account_balances.get_available_balance(symbol) + required_amount
             for symbol, required_amount in required_balances.items()
         }
         balances_short = {
