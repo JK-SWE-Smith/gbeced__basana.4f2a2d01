@@ -71,9 +71,9 @@ class OrderUpdate:
         return self.json.get("f")
 
     @property
-    def amount(self) -> Decimal:
+    def amount(self) ->Decimal:
         """The amount."""
-        return Decimal(self.json["q"])
+        return helpers.get_decimal(self.json, "q", True)
 
     @property
     def quote_amount(self) -> Optional[Decimal]:
