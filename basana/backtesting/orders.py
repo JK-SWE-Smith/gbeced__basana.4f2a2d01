@@ -133,7 +133,9 @@ class Order(metaclass=abc.ABCMeta):
         return self._operation
 
     @property
-    def state(self) -> OrderState:
+    @property
+    def state(self) ->OrderState:
+        """TODO: Implement this function"""
         return self._state
 
     @property
