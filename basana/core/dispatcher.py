@@ -131,8 +131,7 @@ class EventMultiplexer:
         return (ret_source, ret_event)
 
     def pop_while(self, max_dt: datetime.datetime) -> Generator[Tuple[event.EventSource, event.Event], None, None]:
-        while None not in (src_and_event := self.pop(max_dt)):
-            yield (cast(event.EventSource, src_and_event[0]), cast(event.Event, src_and_event[1]))
+        pass
 
     def _prefetch(self):
         sources_to_pop = [
