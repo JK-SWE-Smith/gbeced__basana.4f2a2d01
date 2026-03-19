@@ -131,5 +131,5 @@ class FifoQueueEventSource(EventSource):
         """Removes and returns the next event in the queue."""
         ret = None
         if self._queue:
-            ret = self._queue.popleft()
+            ret = self._queue.pop()
         return ret
