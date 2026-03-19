@@ -333,7 +333,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
                 self.stop()
 
 
-class BacktestingDispatcher(EventDispatcher):
+class BacktestingDispatcher():
     """Event dispatcher for backtesting.
 
     :param max_concurrent: The maximum number of events to process concurrently.
