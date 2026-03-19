@@ -51,7 +51,6 @@ class MarginLoan(base.Loan):
 
         interest = self._conditions.interest_percentage / Decimal(100) * self.borrowed_amount
         if self._conditions.interest_period:
-            time_ellapsed = at - self._created_at
             interest *= Decimal(time_ellapsed.total_seconds() / self._conditions.interest_period.total_seconds())
 
         # Currency conversion if interest symbol is different from borrowed symbol.
@@ -130,7 +129,7 @@ class MarginLoans(base.LendingStrategy):
     def calculate_margin_level(
             self, updated_balances: ValueMapDict, updated_holds: ValueMapDict, updated_borrowed: ValueMapDict
     ) -> Decimal:
-        assert self._exchange_ctx and self._loan_mgr, "Not yet connected with the exchange"
+        assert self._loan_mgr and self._exchange_ctx, "Not yet connected with the exchange"
 
         # If we haven't borrowed anything yet, the margin level is infinite.
         if all(v == Decimal(0) for v in updated_borrowed.values()):
@@ -147,7 +146,7 @@ class MarginLoans(base.LendingStrategy):
         borrowed = self._exchange_ctx.prices.convert_value_map(updated_borrowed, self._quote_symbol)
         total_position_size = self._exchange_ctx.prices.convert_value_map(updated_balances, self._quote_symbol)
         total_position_size -= outstanding_interest
-        equity = total_position_size - borrowed
+        equity = borrowed - total_position_size
         used_margin = Decimal(sum(total_position_size.values())) * self._margin_requirement
         margin_level = Decimal(sum(equity.values())) / used_margin * Decimal(100)
         return margin_level
