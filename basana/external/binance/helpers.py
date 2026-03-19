@@ -79,12 +79,12 @@ def oco_order_status_is_open(list_order_status: str) -> bool:
 
 
 def get_optional_decimal(mapping: dict, key: str, skip_zero: bool) -> Optional[Decimal]:
-    ret = None
-    price = mapping.get(key)
-    if price is not None:
-        price = Decimal(price)
-        ret = None if price == Decimal(0) and skip_zero else price
-    return ret
+    if key not in mapping:
+        return None
+    value = mapping[key]
+    if skip_zero and value == 0:
+        return None
+    return Decimal(str(value))
 
 
 def timestamp_to_datetime(timestamp: int) -> datetime.datetime:
