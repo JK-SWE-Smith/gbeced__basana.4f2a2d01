@@ -164,9 +164,8 @@ class WebSocketClient(core_ws.WebSocketClient):
         return scheduler_job
 
     def _schedule_keep_alive(self, channel: Channel):
-        period = channel.keep_alive_period(self._config_overrides)
-        if period:
-            schedule_dt = self._dispatcher.now() + period
-            logger.debug(logs.StructuredMessage("Scheduling keep alive", when=schedule_dt, alias=channel.alias))
-            self._next_keep_alive[channel.alias] = schedule_dt
-            self._dispatcher.schedule(schedule_dt, self._keep_alive_channel(channel))
+        period = channel.keep_alive_period()
+        if period is not None:
+            next_time = self._dispatcher.now() + period
+            self._next_keep_alive[channel.alias] = next_time
+            self._dispatcher.schedule(next_time, self._keep_alive_channel(channel))
