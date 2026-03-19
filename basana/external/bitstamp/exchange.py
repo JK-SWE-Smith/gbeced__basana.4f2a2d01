@@ -154,6 +154,7 @@ class OrderStatus:
         return self.json.get("client_order_id")
 
     @property
+    @property
     def transactions(self) -> List[OrderStatusTransaction]:
         """The transactions.
 
