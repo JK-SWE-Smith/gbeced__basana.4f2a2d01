@@ -89,24 +89,6 @@ class PositionInfo:
 
         return ret
 
-    @property
-    def order_open(self) -> bool:
-        return self.order.is_open
-
-    @property
-    def target_reached(self) -> bool:
-        return self.current == self.target
-
-    def calculate_unrealized_pnl_pct(self, bid: Decimal, ask: Decimal) -> Decimal:
-        pnl_pct = Decimal(0)
-        current = self.current
-        avg_price = self.avg_price
-        if current and avg_price:
-            exit_price = bid if current > 0 else ask
-            pnl = (exit_price - avg_price) * current
-            pnl_pct = pnl / abs(avg_price * current) * Decimal(100)
-        return pnl_pct
-
 
 class PositionManager:
     # Responsible for managing orders and tracking positions in response to trading signals.
