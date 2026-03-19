@@ -59,32 +59,47 @@ def sanitize_ohlc(open: Decimal, high: Decimal, low: Decimal, close: Decimal) ->
 
 
 class RowParser(csv.RowParser):
-    def __init__(
-            self, pair: pair.Pair, adjust_ohlc: bool = False, tzinfo: datetime.tzinfo = tz.tzlocal(),
-            timedelta: datetime.timedelta = datetime.timedelta(hours=24)
-    ):
+
+    def __init__(self, pair: pair.Pair, adjust_ohlc: bool=False, tzinfo:
+        datetime.tzinfo=tz.tzlocal(), timedelta: datetime.timedelta=
+        datetime.timedelta(hours=24)):
+        super().__init__()
         self.pair = pair
+        self.adjust_ohlc = adjust_ohlc
         self.tzinfo = tzinfo
         self.timedelta = timedelta
-        self.sanitize = False
-        self.adjust_ohlc = adjust_ohlc
 
     def parse_row(self, row_dict: dict) -> Sequence[event.Event]:
-        dt = datetime.datetime.strptime(row_dict["Date"], "%Y-%m-%d").replace(tzinfo=self.tzinfo)
-        open, high, low, close = (
-            Decimal(row_dict["Open"]), Decimal(row_dict["High"]), Decimal(row_dict["Low"]), Decimal(row_dict["Close"])
-        )
-        if self.sanitize:
-            open, high, low, close = sanitize_ohlc(open, high, low, close)
-        if self.adjust_ohlc:
-            open, high, low, close = adjust_ohlc(open, high, low, close, Decimal(row_dict["Adj Close"]))
+        # Parse date
+        date_str = row_dict["Date"]
+        dt = datetime.datetime.strptime(date_str, "%Y-%m-%d")
+        dt = dt.replace(tzinfo=self.tzinfo)
+        dt = dt + self.timedelta
 
-        return [
-            bar.BarEvent(
-                dt + self.timedelta,
-                bar.Bar(dt, self.pair, open, high, low, close, Decimal(row_dict["Volume"]), self.timedelta)
+        # Parse OHLC
+        open_price = Decimal(row_dict["Open"])
+        high_price = Decimal(row_dict["High"])
+        low_price = Decimal(row_dict["Low"])
+        close_price = Decimal(row_dict["Close"])
+        volume = int(row_dict["Volume"])
+        adj_close = Decimal(row_dict["Adj Close"])
+
+        # Adjust OHLC if needed
+        if self.adjust_ohlc:
+            open_price, high_price, low_price, close_price = adjust_ohlc(
+                open_price, high_price, low_price, close_price, adj_close
             )
-        ]
+
+        # Sanitize OHLC
+        open_price, high_price, low_price, close_price = sanitize_ohlc(
+            open_price, high_price, low_price, close_price
+        )
+
+        # Create and return bar event
+        bar_event = bar.Bar(
+            self.pair, dt, open_price, high_price, low_price, close_price, volume
+        )
+        return [bar_event]
 
 
 class CSVBarSource(csv.EventSource):
