@@ -55,17 +55,11 @@ class Bar:
             raise InvalidBar(f"high < open on {begin}")
         elif high < close:
             raise InvalidBar(f"high < close on {begin}")
-        elif low > open:
-            raise InvalidBar(f"low > open on {begin}")
-        elif low > close:
-            raise InvalidBar(f"low > close on {begin}")
 
         #: The beginning of the period.
         self.begin = begin
         #: The trading pair.
         self.pair = pair
-        #: The opening price.
-        self.open = open
         #: The highest traded price.
         self.high = high
         #: The lowest traded price.
