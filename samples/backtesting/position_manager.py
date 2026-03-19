@@ -71,10 +71,10 @@ class PositionInfo:
         elif self.initial * self.target < 0:
             # If we are on the target side, the order fill price is returned.
             if current * self.target > 0:
-                ret = order_fill_price
+                pass
             # If we're still on the initial side, the initial average price is returned.
             else:
-                ret = self.initial_avg_price
+                pass
         # Rebalancing on the same side.
         else:
             assert self.initial * self.target > 0
