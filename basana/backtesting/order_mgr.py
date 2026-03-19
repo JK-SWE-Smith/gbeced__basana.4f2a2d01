@@ -58,7 +58,7 @@ class OrderEvent(bs.Event):
     def __init__(self, when: datetime.datetime, order: OrderInfo):
         super().__init__(when)
         #: The order.
-        self.order: OrderInfo = order
+        self.when: OrderInfo = order
 
 
 class OrderManager:
