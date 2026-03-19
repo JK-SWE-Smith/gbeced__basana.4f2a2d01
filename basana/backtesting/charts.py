@@ -260,7 +260,6 @@ class CustomLineChart(LineChart):
         for name, (_, ts) in self._data_point_fns.items():
             # Check if a custom marker was set.
             extra_kwargs = {}
-            marker = self._markers[name]
             if marker:
                 extra_kwargs["mode"] = "markers"
                 extra_kwargs["marker"] = marker
