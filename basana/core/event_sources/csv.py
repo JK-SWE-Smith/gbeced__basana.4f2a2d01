@@ -35,14 +35,6 @@ from basana.core import event
 def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
     with open(filename, 'rb') as file:
         raw = file.read(4)  # Read enough bytes to detect BOMs
-
-    boms = [
-        (codecs.BOM_UTF32_LE, 'utf-32-le'),
-        (codecs.BOM_UTF32_BE, 'utf-32-be'),
-        (codecs.BOM_UTF16_LE, "utf-16-le"),
-        (codecs.BOM_UTF16_BE, "utf-16-be"),
-        (codecs.BOM_UTF8, "utf-8-sig"),
-    ]
     encoding = default_encoding
     offset = 0
     for bom, enc in boms:
@@ -50,9 +42,6 @@ def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
             encoding = enc
             offset = len(bom)
             break
-
-    # Re-open the file with the detected encoding and skip the bom.
-    f = open(filename, 'r', encoding=encoding)
     if offset:
         f.seek(offset)
     yield f
