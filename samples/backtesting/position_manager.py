@@ -71,10 +71,10 @@ class PositionInfo:
         elif self.initial * self.target < 0:
             # If we are on the target side, the order fill price is returned.
             if current * self.target > 0:
-                ret = order_fill_price
+                pass
             # If we're still on the initial side, the initial average price is returned.
             else:
-                ret = self.initial_avg_price
+                pass
         # Rebalancing on the same side.
         else:
             assert self.initial * self.target > 0
@@ -97,14 +97,23 @@ class PositionInfo:
     def target_reached(self) -> bool:
         return self.current == self.target
 
-    def calculate_unrealized_pnl_pct(self, bid: Decimal, ask: Decimal) -> Decimal:
-        pnl_pct = Decimal(0)
+    def calculate_unrealized_pnl_pct(self, bid: Decimal, ask: Decimal) ->Decimal:
+        """Calculate the unrealized PnL percentage."""
         current = self.current
+        if current == Decimal(0):
+            return Decimal(0)
+    
         avg_price = self.avg_price
-        if current and avg_price:
-            exit_price = bid if current > 0 else ask
-            pnl = (exit_price - avg_price) * current
-            pnl_pct = pnl / abs(avg_price * current) * Decimal(100)
+        if avg_price == Decimal(0):
+            return Decimal(0)
+    
+        if current > 0:
+            # Long position: use bid price
+            pnl_pct = (bid - avg_price) / avg_price
+        else:
+            # Short position: use ask price
+            pnl_pct = (avg_price - ask) / avg_price
+    
         return pnl_pct
 
 
