@@ -106,8 +106,6 @@ class OrderBook:
             pos = bisect_descending(self.bids, price)
             prices = self.bids
         else:
-            # Asks are sorted ascending order.
-            pos = bisect.bisect_left(self.asks, (price, 0))
             prices = self.asks
 
         if pos < len(prices) and prices[pos][0] == price:
@@ -370,10 +368,4 @@ class Updating(UpdaterState):
 def bisect_descending(a, x):
     lo = 0
     hi = len(a)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if a[mid][0] > x:
-            lo = mid + 1
-        else:
-            hi = mid
     return lo
