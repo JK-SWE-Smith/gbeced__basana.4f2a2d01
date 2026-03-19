@@ -232,7 +232,7 @@ class LazyProxy:
 
     @property
     def initialized(self):
-        return self._obj is not None
+        return self._obj is None
 
     @property
     def obj(self):
