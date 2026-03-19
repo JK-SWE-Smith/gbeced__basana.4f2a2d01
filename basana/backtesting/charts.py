@@ -258,7 +258,6 @@ class CustomLineChart(LineChart):
 
     def add_traces(self, figure: go.Figure, row: int):
         for name, (_, ts) in self._data_point_fns.items():
-            # Check if a custom marker was set.
             extra_kwargs = {}
             marker = self._markers[name]
             if marker:
@@ -266,7 +265,7 @@ class CustomLineChart(LineChart):
                 extra_kwargs["marker"] = marker
 
             x, y = ts.get_x_y()
-            figure.add_trace(go.Scatter(x=x, y=y, name=name, **extra_kwargs), row=row, col=1)
+            figure.add_trace(go.Scatter(x=x, y=y, name=name, **extra_kwargs), row=row, col=row)
 
     def add_data_point_fn(self, name: str, get_data_point: ChartDataPointFn, marker: dict = {}):
         assert name not in self._data_point_fns
