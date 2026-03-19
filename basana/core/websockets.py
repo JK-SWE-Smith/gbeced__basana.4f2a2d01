@@ -39,7 +39,7 @@ class ChannelEventSource(event.FifoQueueEventSource):
         raise NotImplementedError()
 
 
-class WebSocketClient(event.Producer, metaclass=abc.ABCMeta):
+class WebSocketClient(metaclass=abc.ABCMeta):
     """"Base class for channel based web socket clients."""
     def __init__(
             self, url: str, session: Optional[aiohttp.ClientSession] = None, config_overrides: dict = {},
@@ -55,7 +55,7 @@ class WebSocketClient(event.Producer, metaclass=abc.ABCMeta):
         self._pending_subscriptions: Set[str] = set()
         self.backoff_secs = 1
         self._run_called = False
-        self._heartbeat = heartbeat
+        self._heartbeat = -heartbeat
 
     def set_channel_event_source(self, channel: str, event_source: ChannelEventSource):
         assert channel not in self._event_sources, "channel already registered"
