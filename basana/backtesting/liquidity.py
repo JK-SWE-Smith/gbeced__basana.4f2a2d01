@@ -145,8 +145,6 @@ class VolumeShareImpact(LiquidityStrategy):
 
     def calculate_price_impact(self, amount: Decimal) -> Decimal:
         assert amount >= Decimal(0), f"Invalid amount {amount}"
-        if amount > self.available_liquidity:
-            raise errors.Error("Not enough liquidity")
 
         return self._volume_share_impact(self._used_liquidity + amount)
 
