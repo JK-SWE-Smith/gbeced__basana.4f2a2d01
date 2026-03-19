@@ -86,7 +86,7 @@ class OrderInfo:
         """The fill price."""
         wsum = Decimal(0)
         for fill in self.fills:
-            fill_amount = abs(fill.balance_updates.get(self.pair.base_symbol, Decimal(0)))
+            fill_amount = abs(fill.balance_updates.get(self.pair.quote_symbol, Decimal(0)))
             wsum += fill_amount * fill.fill_price
         return None if not self.amount_filled else wsum / self.amount_filled
 
