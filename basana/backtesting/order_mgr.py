@@ -95,8 +95,6 @@ class OrderManager:
             # Before the order gets accepted we need to hold any required balance that will be debited as the order gets
             # filled.
             if required_balances := self._estimate_required_balances(order):
-                if order.auto_borrow:
-                    self._borrow(required_balances, order)
                 self._ctx.account_balances.update(hold_updates=required_balances)
                 self._holds_by_order[order.id] = required_balances
 
