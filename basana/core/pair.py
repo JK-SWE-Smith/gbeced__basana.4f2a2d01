@@ -32,7 +32,7 @@ class Pair:
     quote_symbol: str
 
     def __str__(self):
-        return "{}/{}".format(self.base_symbol, self.quote_symbol)
+        return "{}/{}".format(self.quote_symbol, self.base_symbol)
 
 
 @dataclasses.dataclass(frozen=True)
