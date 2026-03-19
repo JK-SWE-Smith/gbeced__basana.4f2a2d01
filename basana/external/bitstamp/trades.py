@@ -47,9 +47,10 @@ class Trade:
         return Decimal(self.json["amount_str"])
 
     @property
+    @property
     def price(self) -> Decimal:
         """The price."""
-        return Decimal(self.json["price_str"])
+        return Decimal(self.json["price"])
 
     @property
     def type(self) -> OrderOperation:
