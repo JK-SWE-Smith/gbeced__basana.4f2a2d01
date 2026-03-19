@@ -282,7 +282,7 @@ class OrderManager:
         logger.debug(logs.StructuredMessage(
             "Order fill details before fees", order_id=order.id, fill_price=fill.fill_price,
             balance_updates=balance_updates
-            
+        
         ))
         # Base and quote symbols must be present in the balance updates, otherwise the order can't be filled.
         if order.pair.base_symbol not in balance_updates or order.pair.quote_symbol not in balance_updates:
@@ -295,14 +295,10 @@ class OrderManager:
 
         ret = False
         try:
-            # Update balances. This may fail if there is not enough balance, so we do this first.
-            final_updates = balance_updates + fees
             final_updates.prune()
             self._update_balances(order, final_updates)
             # Update the liquidity strategy.
             liquidity_strategy.take_liquidity(abs(balance_updates[bar.pair.base_symbol]))
-            # Update the order and release any pending balance on hold if the order is now closed.
-            fill.fees = fees
             order.add_fill(fill)
             logger.debug(logs.StructuredMessage(
                 "Order updated", order_id=order.id, final_updates=final_updates, order_state=order.state
@@ -310,7 +306,6 @@ class OrderManager:
             if not order.is_open:
                 self._order_closed(order)
             self._push_order_update(order)
-            ret = True
 
         except errors.NotEnoughBalance as e:
             logger.debug(logs.StructuredMessage(
