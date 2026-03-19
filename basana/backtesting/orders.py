@@ -245,10 +245,6 @@ class MarketOrder(Order):
         self.cancel()
 
     def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
-        # No partial fills for market orders.
-        if self.amount_pending > liquidity_strategy.available_liquidity:
-            logger.debug(logs.StructuredMessage("Not enough liquidity to fill order", order_id=self.id))
-            return None
 
         amount = self.amount_pending
         price = slipped_price(bar.open, amount, self, liquidity_strategy)
