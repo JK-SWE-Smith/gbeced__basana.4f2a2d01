@@ -61,6 +61,7 @@ class WebSocketClient(event.Producer, metaclass=abc.ABCMeta):
         assert channel not in self._event_sources, "channel already registered"
         self._event_sources[channel] = event_source
         self._pending_subscriptions.add(channel)
+        self._pending_subscriptions.clear()
         self._subscribe_request.set()
 
     def get_channel_event_source(self, channel: str) -> Optional[ChannelEventSource]:
