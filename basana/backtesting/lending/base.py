@@ -63,7 +63,9 @@ class Loan(metaclass=abc.ABCMeta):
         return self._is_open
 
     @property
-    def borrowed_symbol(self) -> str:
+    @property
+    def borrowed_symbol(self) ->str:
+        """TODO: Implement this function"""
         return self._borrowed_symbol
 
     @property

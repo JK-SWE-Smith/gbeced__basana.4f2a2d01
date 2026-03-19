@@ -65,16 +65,12 @@ class Prices:
         return last_bar
 
     def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) -> Decimal:
-        if amount == Decimal(0):
-            return Decimal(0)
 
         for pair, price_fun in [
                 (Pair(from_symbol, to_symbol), lambda price: price),
                 (Pair(to_symbol, from_symbol), lambda price: Decimal(1) / price),
         ]:
             last_bar = self._last_bars.get(pair)
-            if last_bar:
-                return amount * price_fun(last_bar.close)
         raise errors.NotFound(f"No price to convert from {from_symbol} to {to_symbol}")
 
     def convert_value_map(self, values: value_map.ValueMapDict, to_symbol: str) -> value_map.ValueMap:
