@@ -28,83 +28,93 @@ ValueMapDict = Dict[str, Decimal]
 
 
 class ValueMap(ValueMapDict):
+
     def prune(self):
-        keys = [key for key, value in self.items() if not value]
-        for key in keys:
+        """Removes zero-valued entries from the map."""
+        keys_to_remove = [k for k, v in self.items() if v == ZERO]
+        for key in keys_to_remove:
             del self[key]
 
     def truncate(self, config: config.Config):
-        for symbol, amount in self.items():
-            symbol_info = config.get_symbol_info(symbol)
-            self[symbol] = helpers.truncate_decimal(amount, symbol_info.precision)
+        """Truncates decimal values to the configured precision."""
+        for key in self:
+            self[key] = helpers.truncate_decimal(self[key], config.decimal_places)
 
-    def __add__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(self)
-        ret += other
-        return ret
+    def __add__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the sum of corresponding values."""
+        return self._apply_op(other, lambda a, b: a + b)
 
-    def __iadd__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            self[key] = self.get(key, ZERO) + other.get(key, ZERO)
+    def __iadd__(self, other: ValueMapDict) -> 'ValueMap':
+        """Adds other values to this map in-place."""
+        self._apply_op_inplace(other, lambda a, b: a + b)
         return self
 
-    def __radd__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(other)
-        ret += self
-        return ret
+    def __radd__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the sum (reverse addition)."""
+        return self._apply_op(other, lambda a, b: b + a)
 
-    def __sub__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(self)
-        ret -= other
-        return ret
+    def __sub__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the difference of corresponding values."""
+        return self._apply_op(other, lambda a, b: a - b)
 
-    def __isub__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            self[key] = self.get(key, ZERO) - other.get(key, ZERO)
+    def __isub__(self, other: ValueMapDict) -> 'ValueMap':
+        """Subtracts other values from this map in-place."""
+        self._apply_op_inplace(other, lambda a, b: a - b)
         return self
 
-    def __rsub__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(other)
-        ret -= self
-        return ret
+    def __rsub__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the difference (reverse subtraction)."""
+        return self._apply_op(other, lambda a, b: b - a)
 
-    def __mul__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(self)
-        ret *= other
-        return ret
+    def __mul__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the product of corresponding values."""
+        return self._apply_op(other, lambda a, b: a * b)
 
-    def __imul__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            self[key] = self.get(key, ZERO) * other.get(key, ZERO)
+    def __imul__(self, other: ValueMapDict) -> 'ValueMap':
+        """Multiplies this map by other values in-place."""
+        self._apply_op_inplace(other, lambda a, b: a * b)
         return self
 
-    def __rmul__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(other)
-        ret *= self
+    def __rmul__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the product (reverse multiplication)."""
+        return self._apply_op(other, lambda a, b: b * a)
+
+    def __truediv__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the quotient of corresponding values."""
+        return self._apply_op(other, lambda a, b: a / b)
+
+    def __itruediv__(self, other: ValueMapDict) -> 'ValueMap':
+        """Divides this map by other values in-place."""
+        self._apply_op_inplace(other, lambda a, b: a / b)
+        return self
+
+    def __rtruediv__(self, other: ValueMapDict) -> 'ValueMap':
+        """Returns a new ValueMap with the quotient (reverse division)."""
+        return self._apply_op(other, lambda a, b: b / a)
+
+    def _apply_op(self, other, op):
+        """Applies an operation between two ValueMaps and returns a new ValueMap."""
+        ret = ValueMap()
+        all_keys = set(self.keys()) | set(other.keys())
+        for key in all_keys:
+            self_val = self.get(key, ZERO)
+            other_val = other.get(key, ZERO)
+            result = op(self_val, other_val)
+            if result != ZERO:
+                ret[key] = result
         return ret
 
-    def __truediv__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(self)
-        ret /= other
-        return ret
-
-    def __itruediv__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            divisor = other.get(key, ZERO)
-            if divisor == ZERO:
-                if key in self and self[key] != ZERO:
-                    raise ZeroDivisionError(f"Division by zero for key {key}")
-                else:
-                    self[key] = ZERO
+    def _apply_op_inplace(self, other, op):
+        """Applies an operation to this map in-place with values from another map."""
+        all_keys = set(self.keys()) | set(other.keys())
+        keys_to_remove = []
+        for key in all_keys:
+            self_val = self.get(key, ZERO)
+            other_val = other.get(key, ZERO)
+            result = op(self_val, other_val)
+            if result == ZERO:
+                keys_to_remove.append(key)
             else:
-                self[key] = self.get(key, ZERO) / divisor
-        return self
-
-    def __rtruediv__(self, other: ValueMapDict) -> "ValueMap":
-        ret = ValueMap(other)
-        ret /= self
-        return ret
+                self[key] = result
+        for key in keys_to_remove:
+            del self[key]
