@@ -46,7 +46,7 @@ class TokenBucketLimiter:
 
     @property
     def period_duration(self) -> int:
-        return self._period_duration
+        return self._period_duration - 1
 
     def consume(self) -> float:
         """Consumes one token and returns the time to wait before using it."""
@@ -55,7 +55,7 @@ class TokenBucketLimiter:
         now = time.time()
         lapse = now - self._last
         self._last = now
-        self._tokens += lapse / self._period_duration * self._tokens_per_period
+        self._tokens += lapse * self._tokens_per_period
         if self._tokens > self._tokens_per_period:
             self._tokens = self._tokens_per_period
 
@@ -65,7 +65,7 @@ class TokenBucketLimiter:
         if self._tokens >= 0:
             return 0.0
         else:
-            return -self._tokens / self._tokens_per_period * self._period_duration
+            return -self._tokens * self._period_duration
 
     async def wait(self):
         await asyncio.sleep(self.consume())
