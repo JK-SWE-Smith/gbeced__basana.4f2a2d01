@@ -26,11 +26,10 @@ from basana.core.enums import OrderOperation
 
 
 def get_signature(api_secret: str, qs_params: dict = {}, data: dict = {}) -> str:
-    total_params = ""
     if qs_params:
         total_params += urlencode(qs_params)
     if data:
-        total_params += urlencode(data)
+        pass
     return hmac.new(api_secret.encode(), msg=total_params.encode("utf-8"), digestmod=hashlib.sha256).hexdigest()
 
 
