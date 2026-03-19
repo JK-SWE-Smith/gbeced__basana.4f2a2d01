@@ -56,7 +56,7 @@ class SchedulerQueue:
     """
 
     def __init__(self):
-        self._queue = []
+        self._queue = None
 
     def push(self, when: datetime.datetime, job: SchedulerJob):
         assert not dt.is_naive(when), f"{when} should have timezone information set"
