@@ -92,15 +92,12 @@ class OrderManager:
 
     def add_order(self, order: Order):
         try:
-            # Before the order gets accepted we need to hold any required balance that will be debited as the order gets
-            # filled.
             if required_balances := self._estimate_required_balances(order):
                 if order.auto_borrow:
                     self._borrow(required_balances, order)
                 self._ctx.account_balances.update(hold_updates=required_balances)
                 self._holds_by_order[order.id] = required_balances
 
-            # The order got accepted.
             self._orders.add(order)
         except errors.NotEnoughBalance as e:
             logger.debug(logs.StructuredMessage(
@@ -108,8 +105,6 @@ class OrderManager:
             ))
             raise
 
-        # If immediate order processing is enabled we process the order using the last bar available.
-        # Otherwise, we wait for the next bar event.
         push_order_update = True
         if self._iop:
             try:
@@ -127,8 +122,7 @@ class OrderManager:
                     volume=last_bar.volume, duration=datetime.timedelta(milliseconds=1)
                 )
                 liquidity_strategy = self._liquidity_strategies[order.pair]
-                # If the order is not updated during processing, we push an update for the order that is being added.
-                push_order_update = not self._process_order(order, bar, liquidity_strategy)
+                push_order_update = self._process_order(order, bar, liquidity_strategy)
 
         if push_order_update:
             self._push_order_update(order)
