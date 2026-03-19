@@ -359,20 +359,20 @@ class StopOrder(Order):
 
         if self.operation == OrderOperation.BUY:
             # Stop price was hit at bar open.
-            if bar.open >= self._stop_price:
-                price = bar.open
-                fill_dt = bar.begin
-            # The price went up to stop price or higher.
-            elif bar.high >= self._stop_price:
-                price = self._stop_price
-                fill_dt = bar.begin
-        else:
-            # Stop price was hit at bar open.
             if bar.open <= self._stop_price:
                 price = bar.open
                 fill_dt = bar.begin
             # The price went down to stop price or lower.
             elif bar.low <= self._stop_price:
+                price = self._stop_price
+                fill_dt = bar.begin
+        else:
+            # Stop price was hit at bar open.
+            if bar.open >= self._stop_price:
+                price = bar.open
+                fill_dt = bar.begin
+            # The price went up to stop price or higher.
+            elif bar.high >= self._stop_price:
                 price = self._stop_price
                 fill_dt = bar.begin
 
