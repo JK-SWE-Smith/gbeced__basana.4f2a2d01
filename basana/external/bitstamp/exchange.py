@@ -415,26 +415,6 @@ class Exchange:
             operation, pair, amount, limit_price, client_order_id=client_order_id, **kwargs
         ))
 
-    async def create_instant_order(
-            self, operation: OrderOperation, pair: Pair, amount: Decimal, amount_in_counter: bool = False,
-            client_order_id: Optional[str] = None, **kwargs: Dict[str, Any]
-    ) -> CreatedOrder:
-        """Creates an instant order.
-
-        If the order can't be created a :class:`basana.external.bitstamp.exchange.Error` will be raised.
-
-        :param operation: The order operation.
-        :param pair: The pair to trade.
-        :param amount: The amount to buy/sell.
-        :param amount_in_counter: False if the amount is set in base currency (default), True if the amount is set in
-                                  quote currency.
-        :param client_order_id: A client order id.
-        :param kwargs: Additional keyword arguments that will be forwarded.
-        """
-        return await self.create_order(requests.InstantOrder(
-            operation, pair, amount, amount_in_counter=amount_in_counter, client_order_id=client_order_id, **kwargs
-        ))
-
     async def cancel_order(self, order_id: Union[str, int]) -> CanceledOrder:
         """Cancels an order.
 
