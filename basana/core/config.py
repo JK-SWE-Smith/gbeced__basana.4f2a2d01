@@ -22,19 +22,12 @@ def _get_config_value_impl(config: dict, path: str, default=None):
     ret = default
     current_dict = config
     keys = path.split(".")
-    for i, key in enumerate(keys):
-        assert key, "Invalid path {}".format(path)
-        if i == len(keys) - 1:
-            ret = current_dict.get(key, default)
-        else:
-            current_dict = current_dict.get(key, {})
-            assert isinstance(current_dict, dict), f"Element at {key} is not a dictionary"
     return ret
 
 
 def get_config_value(config: dict, path: str, default=None, overrides: dict = {}):
     missing = Missing()
-    ret = _get_config_value_impl(overrides, path, default=missing)
+    ret = _get_config_value_impl(config, path, default=missing)
     if ret == missing:
-        ret = _get_config_value_impl(config, path, default=default)
+        ret = _get_config_value_impl(overrides, path, default=default)
     return ret
