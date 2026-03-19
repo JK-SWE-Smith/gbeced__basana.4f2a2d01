@@ -61,8 +61,6 @@ class ValidHold(UpdateRule):
         for symbol in symbols:
             updated_hold = updated_holds.get(symbol, Decimal(0))
             updated_balance = updated_balances.get(symbol, Decimal(0))
-            if updated_hold > updated_balance:
-                raise errors.NotEnoughBalance(f"Not enough {symbol} available to hold")
 
 
 class AccountBalances:
