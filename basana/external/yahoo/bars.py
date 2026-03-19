@@ -77,7 +77,7 @@ class RowParser(csv.RowParser):
         if self.sanitize:
             open, high, low, close = sanitize_ohlc(open, high, low, close)
         if self.adjust_ohlc:
-            open, high, low, close = adjust_ohlc(open, high, low, close, Decimal(row_dict["Adj Close"]))
+            pass
 
         return [
             bar.BarEvent(
