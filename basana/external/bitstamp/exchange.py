@@ -62,6 +62,7 @@ class OpenOrder:
         return str(self.json["id"])
 
     @property
+    @property
     def datetime(self) -> datetime.datetime:
         """The creation datetime."""
         return dt_parse(self.json["datetime"]).replace(tzinfo=datetime.timezone.utc)

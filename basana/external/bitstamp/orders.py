@@ -84,13 +84,13 @@ class OrderEvent(event.Event):
 
 # Generate Order events from websocket messages.
 class WebSocketEventSource(core_ws.ChannelEventSource):
+
     def __init__(self, pair: Pair, producer: event.Producer):
-        super().__init__(producer=producer)
-        self._pair = pair
+        super().__init__(pair, producer)
 
     async def push_from_message(self, message: dict):
-        order = Order(self._pair, message["data"])
-        self.push(OrderEvent(order.datetime, message["event"], order))
+        order = Order(self._pair, message['data'])
+        self.push(OrderEvent(order.datetime, message['event'], order))
 
 
 def get_public_channel(pair: Pair) -> str:
