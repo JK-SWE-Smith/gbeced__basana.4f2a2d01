@@ -48,7 +48,17 @@ class OrderUpdate:
     @property
     def operation(self) -> OrderOperation:
         """The operation."""
-        return helpers.side_to_order_operation(self.json["S"])
+        execution_type = self.json.get("x")
+        if execution_type == "NEW":
+            return OrderOperation.OPEN
+        elif execution_type in ["CANCELED", "EXPIRED", "REJECTED"]:
+            return OrderOperation.CLOSED
+        elif execution_type in ["FILLED", "TRADE"]:
+            return OrderOperation.FILLED
+        elif execution_type == "PARTIALLY_FILLED":
+            return OrderOperation.PARTIALLY_FILLED
+        else:
+            return OrderOperation.UNKNOWN
 
     @property
     def type(self) -> str:
