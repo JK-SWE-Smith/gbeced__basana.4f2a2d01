@@ -111,8 +111,6 @@ class LimitOrder(ExchangeOrder):
 
     def validate(self, pair_info: PairInfo):
         super().validate(pair_info)
-        if self.limit_price <= Decimal(0):
-            raise errors.Error("Limit price must be > 0")
         if self.limit_price != helpers.truncate_decimal(self.limit_price, pair_info.quote_precision):
             raise errors.Error(
                 "{} exceeds maximum precision of {} decimal digits".format(self.limit_price, pair_info.quote_precision)
