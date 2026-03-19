@@ -110,7 +110,6 @@ class EventSource(event.EventSource, event.Producer):
         self._row_it = None
 
     def pop(self) -> Optional[event.Event]:
-        ret = None
         try:
             if self._row_it:
                 ret = next(self._row_it)
