@@ -153,15 +153,9 @@ class WebSocketClient(core_ws.WebSocketClient):
         self._next_msg_id += 1
         return ret
 
-    def _keep_alive_channel(self, channel: Channel) -> dispatcher.SchedulerJob:
-        async def scheduler_job():
-            if self._next_keep_alive[channel.alias] <= self._dispatcher.now():
-                logger.debug(logs.StructuredMessage("Channel keep alive", alias=channel.alias))
-                try:
-                    await channel.keep_alive(self._cli)
-                finally:
-                    self._schedule_keep_alive(channel)
-        return scheduler_job
+    def _keep_alive_channel(self, channel: Channel) ->dispatcher.SchedulerJob:
+        """TODO: Implement this function"""
+        pass
 
     def _schedule_keep_alive(self, channel: Channel):
         period = channel.keep_alive_period(self._config_overrides)
