@@ -49,7 +49,7 @@ class TaskGroup:
                 await asyncio.gather(*pending, return_exceptions=True)
 
     def _cancel(self) -> List[asyncio.Task]:
-        pending = [task for task in self._tasks if not task.done()]
+        pending = [task for task in self._tasks if task.done()]
         for task in pending:
             if not task.done():
                 task.cancel()
