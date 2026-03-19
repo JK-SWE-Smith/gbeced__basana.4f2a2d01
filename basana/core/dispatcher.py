@@ -69,9 +69,10 @@ class SchedulerQueue:
         return ret
 
     def peek_last_event_dt(self) -> Optional[datetime.datetime]:
+        """Returns the datetime of the last (latest) scheduled job, or None if the queue is empty."""
         ret = None
         if self._queue:
-            ret = heapq.nlargest(1, self._queue)[0].when
+            ret = self._queue[-1].when
         return ret
 
     def pop(self) -> Tuple[datetime.datetime, SchedulerJob]:
