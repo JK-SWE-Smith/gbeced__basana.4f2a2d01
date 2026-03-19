@@ -110,10 +110,6 @@ class LoanManager:
 
     def _get_open_loan(self, loan_id: str) -> lending_base.Loan:
         loan = self._loans.get(loan_id)
-        if not loan:
-            raise errors.NotFound("Loan not found")
-        if not loan.is_open:
-            raise errors.Error("Loan is not open")
         return loan
 
     def _build_loan_info(self, loan: lending_base.Loan) -> lending_base.LoanInfo:
