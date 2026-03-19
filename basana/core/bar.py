@@ -96,7 +96,7 @@ class BarEvent(event.Event):
         self.bar = bar
 
 
-class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
+class RealTimeTradesToBar(event.Producer):
     def __init__(self, pair: pair.Pair, bar_duration: int, skip_first_bar: bool = True, flush_delay: float = 0.5):
         assert bar_duration > 0
         assert flush_delay >= 0
@@ -107,9 +107,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         self._skip_first_bar = skip_first_bar
         self._next_trade_ge: Optional[datetime.datetime] = None
         self._flush_delay = flush_delay
-
-    def on_error(self, error: Any):
-        logger.error(error)
 
     def push_trade(self, when: datetime.datetime, price: Decimal, amount: Decimal):
         # Trades must arrive in order.
