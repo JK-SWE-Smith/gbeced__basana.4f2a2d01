@@ -69,23 +69,29 @@ class LoanManager:
     def repay_loan(self, loan_id: str):
         loan = self._get_open_loan(loan_id)
 
-        interest = ValueMap()
-        interest += loan.calculate_interest(self._ctx.dispatcher.now(), self._ctx.prices)
-        interest.truncate(self._ctx.config)
-        interest.prune()
-        collateral = self._collateral_by_loan[loan_id]
+        # Calculate outstanding interest.
+        outstanding_interest = ValueMap()
+        outstanding_interest += loan.calculate_interest(
+            self._ctx.dispatcher.now(), self._ctx.prices
+        )
+        outstanding_interest.truncate(self._ctx.config)
+        outstanding_interest.prune()
 
-        # Update balances.
+        # Update balances: repay the borrowed amount and release the collateral.
+        collateral = self._collateral_by_loan[loan_id]
         balance_updates = ValueMap({loan.borrowed_symbol: -loan.borrowed_amount})
-        balance_updates -= interest
+        # Release collateral, but use some of it to pay interest if needed.
+        hold_updates = {symbol: -amount for symbol, amount in collateral.items()}
         self._ctx.account_balances.update(
             balance_updates=balance_updates,
-            borrowed_updates={loan.borrowed_symbol: -loan.borrowed_amount},
-            hold_updates={symbol: -amount for symbol, amount in collateral.items()}
+            borrowed_updates=balance_updates,
+            hold_updates=hold_updates
         )
 
+        # Update paid interest.
+        loan.paid_interest += outstanding_interest
+
         # Close the loan now that balance updates succeeded.
-        loan.add_paid_interest(interest)
         loan.close()
         self._collateral_by_loan.pop(loan_id)
 
