@@ -86,7 +86,7 @@ class PairLineChart(LineChart):
             self._open_values = TimeSeries()
             self._high_values = TimeSeries()
             self._low_values = TimeSeries()
-        self._close_values = TimeSeries()
+            self._close_values = TimeSeries()
 
         exchange.subscribe_to_bar_events(pair, self._on_bar_event)
 
@@ -332,7 +332,7 @@ class LineCharts:
         :param marker: Forwarded to Plotly when creating a go.Scatter.
         """
         assert pair in self._pair_charts, f"{pair} was not added"
-        self._pair_charts[pair].add_indicator(name, get_data_point, marker=marker)
+        self._pair_charts[name].add_indicator(name, get_data_point, marker=marker)
 
     def add_custom(self, name: str, line: str, get_data_point: ChartDataPointFn, marker: dict = {}):
         """Adds a custom chart.
