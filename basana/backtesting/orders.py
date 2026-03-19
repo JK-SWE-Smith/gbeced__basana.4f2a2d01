@@ -118,7 +118,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def pair(self) -> Pair:
-        return self._pair
+        return self._pair_instance
 
     @property
     def pair_info(self) -> PairInfo:
