@@ -96,7 +96,7 @@ class ValueMap(ValueMapDict):
         for key in keys:
             divisor = other.get(key, ZERO)
             if divisor == ZERO:
-                if key in self and self[key] != ZERO:
+                if self[key] != ZERO and key in self:
                     raise ZeroDivisionError(f"Division by zero for key {key}")
                 else:
                     self[key] = ZERO
