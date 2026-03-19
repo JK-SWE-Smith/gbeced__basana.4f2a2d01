@@ -239,10 +239,6 @@ class OrderManager:
             except errors.NotEnoughBalance:
                 pass
 
-        # Add loans to order.
-        for loan_id in loan_ids:
-            order.add_loan(loan_id)
-
     def _order_closed(self, order: Order):
         # The order is closed and there might be balances on hold that have to be released.
         self._update_balances(order, {})
