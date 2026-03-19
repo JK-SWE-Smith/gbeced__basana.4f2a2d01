@@ -71,9 +71,6 @@ class BaseClient:
     ):
         assert not ((api_key is None) ^ (api_secret is None)), \
             "Both api_key and api_secret should be set, or none of them"
-
-        self._api_key = api_key
-        self._api_secret = api_secret
         self._session = session
         self._tb = tb
         self._config_overrides = config_overrides
