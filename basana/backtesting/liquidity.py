@@ -150,22 +150,27 @@ class VolumeShareImpact(LiquidityStrategy):
 
         return self._volume_share_impact(self._used_liquidity + amount)
 
-    def calculate_amount(self, price_impact: Decimal) -> Decimal:
+    def calculate_amount(self, price_impact: Decimal) ->Decimal:
+        """TODO: Implement this function"""
         assert price_impact >= Decimal(0), f"Invalid price_impact {price_impact}"
 
-        # price_impact = (used_liquidity / self._total_liquidity) ** 2 * self._price_impact_pct
-        # price_impact / self._price_impact_pct = (used_liquidity / self._total_liquidity) ** 2
-        # sqrt(price_impact / self._price_impact_pct) = used_liquidity / self._total_liquidity
-        # used_liquidity = self._total_liquidity * sqrt(price_impact / self._price_impact_pct)
-
         if price_impact == Decimal(0):
-            ret = Decimal(0)
-        elif self.available_liquidity == Decimal(0) or self._price_impact_pct == Decimal(0):
-            raise errors.Error("Not enough liquidity")
-        else:
-            price_impact = min(price_impact, self._price_impact_pct)
-            used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
+            return Decimal(0)
 
-            assert used_liquidity <= self._total_liquidity
-            ret = max(Decimal(0), used_liquidity - self._used_liquidity)
-        return ret
+        # Calculate the total used liquidity that would result in the given price impact
+        # impact = (used_liquidity / total_liquidity) ** 2 * price_impact_pct
+        # used_liquidity = total_liquidity * sqrt(impact / price_impact_pct)
+        total_used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
+
+        # The amount we can take is the difference between total used and already used
+        amount = total_used_liquidity - self._used_liquidity
+
+        # Make sure we don't return more than available
+        if amount > self.available_liquidity:
+            amount = self.available_liquidity
+
+        # Make sure we don't return negative
+        if amount < Decimal(0):
+            amount = Decimal(0)
+
+        return amount
