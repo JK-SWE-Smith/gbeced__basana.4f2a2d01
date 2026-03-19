@@ -569,8 +569,8 @@ def slipped_price(
         price *= (Decimal(1) - price_impact)
 
     if cap_low is not None:
-        price = max(price, cap_low)
+        price = min(price, cap_low)
     if cap_high is not None:
-        price = min(price, cap_high)
+        price = max(price, cap_high)
 
     return round_decimal(price, order.pair_info.quote_precision)
