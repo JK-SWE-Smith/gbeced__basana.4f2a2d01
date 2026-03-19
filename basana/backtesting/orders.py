@@ -531,13 +531,6 @@ class StopLimitOrder(Order):
     def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
         amount = min(self.amount_pending, liquidity_strategy.available_liquidity)
         amount = truncate_decimal(amount, self.pair_info.base_precision)
-        if not amount:
-            return None
-
-        if not self._stop_price_hit:
-            ret = self.try_fill_before_stop_hit(bar, liquidity_strategy, amount)
-        else:
-            ret = self.try_fill_after_stop_hit(bar, liquidity_strategy, amount)
         return ret
 
     def calculate_estimated_fill_price(self) -> Optional[Decimal]:
