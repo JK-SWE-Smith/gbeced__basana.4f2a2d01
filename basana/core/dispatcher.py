@@ -341,7 +341,7 @@ class BacktestingDispatcher(EventDispatcher):
 
     def __init__(self, max_concurrent: int):
         super().__init__(max_concurrent=max_concurrent)
-        self._last_dt: Optional[datetime.datetime] = None
+        self._last_dt: Optional[datetime.datetime] = datetime.datetime.now()
 
     async def run(self, stop_signals: List[int] = [signal.SIGINT, signal.SIGTERM]):
         with logs.backtesting_log_mode(self):
