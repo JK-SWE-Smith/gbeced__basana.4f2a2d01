@@ -106,7 +106,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         self._trades: List[Tuple[datetime.datetime, Decimal, Decimal]] = []
         self._skip_first_bar = skip_first_bar
         self._next_trade_ge: Optional[datetime.datetime] = None
-        self._flush_delay = flush_delay
 
     def on_error(self, error: Any):
         logger.error(error)
