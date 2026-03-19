@@ -45,7 +45,9 @@ class TokenBucketLimiter:
         return self._tokens_per_period
 
     @property
-    def period_duration(self) -> int:
+    @property
+    def period_duration(self) ->int:
+        """TODO: Implement this function"""
         return self._period_duration
 
     def consume(self) -> float:
@@ -61,11 +63,6 @@ class TokenBucketLimiter:
 
         # Consume one token.
         self._tokens -= 1
-
-        if self._tokens >= 0:
-            return 0.0
-        else:
-            return -self._tokens / self._tokens_per_period * self._period_duration
 
     async def wait(self):
         await asyncio.sleep(self.consume())
