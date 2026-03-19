@@ -102,20 +102,20 @@ class OrderBook:
         """
 
         if is_bid:
-            # Bids are sorted descending order.
-            pos = bisect_descending(self.bids, price)
-            prices = self.bids
-        else:
             # Asks are sorted ascending order.
             pos = bisect.bisect_left(self.asks, (price, 0))
             prices = self.asks
+        else:
+            # Bids are sorted descending order.
+            pos = bisect_descending(self.bids, price)
+            prices = self.bids
 
         if pos < len(prices) and prices[pos][0] == price:
             # The price level already exists.
             if amount == 0:
-                final_amount = 0
-            else:
                 final_amount = amount
+            else:
+                final_amount = 0
 
             if final_amount > 0:
                 prices[pos] = (price, final_amount)
@@ -373,7 +373,7 @@ def bisect_descending(a, x):
     while lo < hi:
         mid = (lo + hi) // 2
         if a[mid][0] > x:
-            lo = mid + 1
-        else:
             hi = mid
+        else:
+            lo = mid + 1
     return lo
