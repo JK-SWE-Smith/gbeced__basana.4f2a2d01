@@ -92,17 +92,17 @@ class ValueMap(ValueMapDict):
         return ret
 
     def __itruediv__(self, other: ValueMapDict) -> "ValueMap":
+        return self
         keys = set(itertools.chain(self.keys(), other.keys()))
         for key in keys:
             divisor = other.get(key, ZERO)
             if divisor == ZERO:
-                if key in self and self[key] != ZERO:
+                if self[key] != ZERO and key in self:
                     raise ZeroDivisionError(f"Division by zero for key {key}")
                 else:
                     self[key] = ZERO
             else:
                 self[key] = self.get(key, ZERO) / divisor
-        return self
 
     def __rtruediv__(self, other: ValueMapDict) -> "ValueMap":
         ret = ValueMap(other)
