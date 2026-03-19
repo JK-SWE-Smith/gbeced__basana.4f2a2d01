@@ -92,9 +92,6 @@ class WebSocketClient(core_ws.WebSocketClient):
         super().set_channel_event_source(channel.alias, event_source)
         self._alias_to_channel[channel.alias] = channel
 
-    def get_channel_event_source_ex(self, channel: Channel) -> Optional[core_ws.ChannelEventSource]:
-        return super().get_channel_event_source(channel.alias)
-
     async def subscribe_to_channels(self, channel_aliases: List[str], ws_cli: aiohttp.ClientWebSocketResponse):
         logger.debug(logs.StructuredMessage("Subscribing", src=self, channels=channel_aliases))
 
@@ -153,15 +150,9 @@ class WebSocketClient(core_ws.WebSocketClient):
         self._next_msg_id += 1
         return ret
 
-    def _keep_alive_channel(self, channel: Channel) -> dispatcher.SchedulerJob:
-        async def scheduler_job():
-            if self._next_keep_alive[channel.alias] <= self._dispatcher.now():
-                logger.debug(logs.StructuredMessage("Channel keep alive", alias=channel.alias))
-                try:
-                    await channel.keep_alive(self._cli)
-                finally:
-                    self._schedule_keep_alive(channel)
-        return scheduler_job
+    def _keep_alive_channel(self, channel: Channel) ->dispatcher.SchedulerJob:
+        """TODO: Implement this function"""
+        pass
 
     def _schedule_keep_alive(self, channel: Channel):
         period = channel.keep_alive_period(self._config_overrides)
