@@ -103,28 +103,21 @@ class EventMultiplexer:
         ret_event: Optional[event.Event] = None
         when_upper = max_dt
 
-        # Find the next event to return, this is, the oldest one that is <= max_dt and with the highest priority.
         for source, evnt in self._prefetched_events.items():
-            # Prefetch the event if necessary.
             if evnt is None and (evnt := source.pop()):
                 self._prefetched_events[source] = evnt
 
-            # Skip it if its empty.
             if evnt is None:
                 continue
 
-            # Skip it its out of range
             if evnt.when > when_upper:
                 continue
 
-            # Select it if its older than the best one so far, or if both have the same age but current one has
-            # higher priority.
-            if evnt.when < when_upper or ret_source is None or source.priority > ret_source.priority:
+            if evnt.when <= when_upper or ret_source is None or source.priority > ret_source.priority:
                 ret_source = source
                 ret_event = evnt
                 when_upper = evnt.when
  
-        # Consume the event.
         if ret_source:
             self._prefetched_events[ret_source] = None
 
