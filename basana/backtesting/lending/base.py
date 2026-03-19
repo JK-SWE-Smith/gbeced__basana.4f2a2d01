@@ -42,17 +42,15 @@ class LoanInfo:
 
 
 class Loan(metaclass=abc.ABCMeta):
-    def __init__(
-            self, id: str, borrowed_symbol: str,  borrowed_amount: Decimal, created_at: datetime.datetime
-    ):
-        assert borrowed_amount > Decimal(0), f"Invalid amount {borrowed_amount}"
-
+    def __init__(self, id: str, borrowed_symbol: str, borrowed_amount: Decimal,
+        created_at: datetime.datetime):
+        """TODO: Implement this function"""
         self._id = id
         self._borrowed_symbol = borrowed_symbol
         self._borrowed_amount = borrowed_amount
-        self._is_open = True
         self._created_at = created_at
-        self._paid_interest = ValueMap()
+        self._is_open = True
+        self._paid_interest = ValueMapDict()
 
     @property
     def id(self) -> str:
@@ -63,7 +61,9 @@ class Loan(metaclass=abc.ABCMeta):
         return self._is_open
 
     @property
-    def borrowed_symbol(self) -> str:
+    @property
+    def borrowed_symbol(self) ->str:
+        """TODO: Implement this function"""
         return self._borrowed_symbol
 
     @property
