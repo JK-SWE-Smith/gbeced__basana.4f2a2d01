@@ -158,7 +158,7 @@ class OrderManager:
 
         :param event_handler: The event handler.
         """
-        self._ctx.dispatcher.subscribe(self._order_updates.obj, cast(dispatcher.EventHandler, event_handler))
+        self._ctx.dispatcher.subscribe(self._order_updates.obj, cast(dispatcher.EventHandler, cast(dispatcher.OrderEventHandler, event_handler)))
 
     def _update_balances(self, order: Order, balance_updates: ValueMapDict):
         # If we have holds associated with the order, it may be time to release some/all of those.
