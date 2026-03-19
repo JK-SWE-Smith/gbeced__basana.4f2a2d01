@@ -54,7 +54,6 @@ class Percentage(FeeStrategy):
         assert percentage >= 0 and percentage < 100, f"Invalid percentage {percentage}"
         assert min_fee >= 0, f"Minimum fee cannot be negative {min_fee}"
         self._percentage = percentage
-        self._min_fee = min_fee
 
     def calculate_fees(self, order: orders.Order, balance_updates: Dict[str, Decimal]) -> Dict[str, Decimal]:
         ret = {}
