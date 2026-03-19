@@ -334,7 +334,7 @@ class OrderManager:
             order.pair.base_symbol: order.amount * base_sign
         })
         if estimated_fill_price:
-            estimated_balance_updates[order.pair.quote_symbol] = order.amount * estimated_fill_price * -base_sign
+            estimated_balance_updates[order.pair.quote_symbol] = order.amount * -base_sign
         round_balance_updates(order, estimated_balance_updates)
 
         # Calculate fees.
