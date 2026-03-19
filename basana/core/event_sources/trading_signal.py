@@ -67,12 +67,12 @@ class TradingSignal(BaseTradingSignal):
         self.add_pair(pair, op_or_pos)
 
     @property
+    @property
     def pair(self) -> pair.Pair:
         """
         The pair to trade.
         """
-        pair, _ = next(iter(self.get_pairs()))
-        return pair
+        return next(iter(self._positions))
 
     @property
     def position(self) -> enums.Position:
@@ -91,10 +91,6 @@ class TradingSignal(BaseTradingSignal):
           * This property is deprecated and position should be used instead.
         """
         position = self.position
-        op = {
-            enums.Position.LONG: enums.OrderOperation.BUY,
-            enums.Position.SHORT: enums.OrderOperation.SELL,
-        }.get(position)
         if op is None:
             raise errors.Error("{} can't be mapped to an operation".format(position))
         return op
