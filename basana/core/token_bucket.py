@@ -59,9 +59,6 @@ class TokenBucketLimiter:
         if self._tokens > self._tokens_per_period:
             self._tokens = self._tokens_per_period
 
-        # Consume one token.
-        self._tokens -= 1
-
         if self._tokens >= 0:
             return 0.0
         else:
