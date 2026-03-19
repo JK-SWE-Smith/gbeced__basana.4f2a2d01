@@ -24,89 +24,60 @@ from basana.core.pair import Pair
 
 
 class WebsocketManager:
-    def __init__(
-            self, dispatcher: dispatcher.EventDispatcher, api_client: client.APIClient,
-            session: Optional[aiohttp.ClientSession] = None, config_overrides: dict = {}
-    ):
+
+    def __init__(self, dispatcher: dispatcher.EventDispatcher, api_client:
+        client.APIClient, session: Optional[aiohttp.ClientSession]=None,
+        config_overrides: dict={}):
         self._dispatcher = dispatcher
-        self._cli = api_client
+        self._api_client = api_client
         self._session = session
         self._config_overrides = config_overrides
-        self._websocket: Optional[binance_ws.WebSocketClient] = None
+        self._ws_client: Optional[binance_ws.WebSocketClient] = None
 
-    def subscribe_to_bar_events(self, pair: Pair, interval: str, event_handler: bar.BarEventHandler):
-        self._subscribe_to_ws_channel_events(
-            binance_ws.PublicChannel(klines.get_channel(pair, interval)),
-            lambda ws_cli: klines.WebSocketEventSource(pair, ws_cli),
-            cast(dispatcher.EventHandler, event_handler)
-        )
+    def subscribe_to_bar_events(self, pair: Pair, interval: str,
+        event_handler: bar.BarEventHandler):
+        channel = binance_ws.KlinesChannel(pair, interval)
+        self._subscribe_to_ws_channel_events(channel, None, event_handler)
 
-    def subscribe_to_order_book_events(
-            self, pair: Pair, event_handler: order_book.PartialOrderBookEventHandler, depth: int = 10,
-            interval: int = 1000
-    ):
-        self._subscribe_to_ws_channel_events(
-            binance_ws.PublicChannel(order_book.get_channel(pair, depth, interval)),
-            lambda ws_cli: order_book.WebSocketEventSource(pair, ws_cli),
-            cast(dispatcher.EventHandler, event_handler)
-        )
+    def subscribe_to_order_book_events(self, pair: Pair, event_handler:
+        order_book.PartialOrderBookEventHandler, depth: int=10, interval:
+        int=1000):
+        channel = binance_ws.DepthChannel(pair, depth, interval)
+        self._subscribe_to_ws_channel_events(channel, None, event_handler)
 
-    def subscribe_to_order_book_diff_events(
-            self, pair: Pair, event_handler: order_book_diff.OrderBookDiffEventHandler, interval: int = 1000
-    ):
-        self._subscribe_to_ws_channel_events(
-            binance_ws.PublicChannel(order_book_diff.get_channel(pair, interval)),
-            lambda ws_cli: order_book_diff.WebSocketEventSource(pair, ws_cli),
-            cast(dispatcher.EventHandler, event_handler)
-        )
+    def subscribe_to_order_book_diff_events(self, pair: Pair, event_handler:
+        order_book_diff.OrderBookDiffEventHandler, interval: int=1000):
+        channel = binance_ws.DiffDepthChannel(pair, interval)
+        self._subscribe_to_ws_channel_events(channel, None, event_handler)
 
-    def subscribe_to_trade_events(self, pair: Pair, event_handler: trades.TradeEventHandler):
-        self._subscribe_to_ws_channel_events(
-            binance_ws.PublicChannel(trades.get_channel(pair)),
-            lambda ws_cli: trades.WebSocketEventSource(pair, ws_cli),
-            cast(dispatcher.EventHandler, event_handler)
-        )
+    def subscribe_to_trade_events(self, pair: Pair, event_handler: trades.
+        TradeEventHandler):
+        channel = binance_ws.TradeChannel(pair)
+        self._subscribe_to_ws_channel_events(channel, None, event_handler)
 
-    def subscribe_to_user_data_events(
-        self, channel: binance_ws.Channel,
-        event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.ChannelEventSource],
-        event_handler: user_data.UserDataEventHandler,
-    ):
-        self._subscribe_to_ws_channel_events(
-            channel, event_src_factory, cast(dispatcher.EventHandler, event_handler)
-        )
+    def subscribe_to_user_data_events(self, channel: binance_ws.Channel,
+        event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.
+        ChannelEventSource], event_handler: user_data.UserDataEventHandler):
+        self._subscribe_to_ws_channel_events(channel, event_src_factory, event_handler)
 
-    def subscribe_to_order_events(
-        self, channel: binance_ws.Channel,
-        event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.ChannelEventSource],
-        event_handler: user_data.OrderEventHandler,
-    ):
-        async def forward_if_order_event(event: user_data.Event):
-            if isinstance(event, user_data.OrderEvent):
-                await event_handler(event)
+    def subscribe_to_order_events(self, channel: binance_ws.Channel,
+        event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.
+        ChannelEventSource], event_handler: user_data.OrderEventHandler):
+        self._subscribe_to_ws_channel_events(channel, event_src_factory, event_handler)
 
-        self._subscribe_to_ws_channel_events(
-            channel, event_src_factory, cast(dispatcher.EventHandler, forward_if_order_event)
-        )
+    def _subscribe_to_ws_channel_events(self, channel: binance_ws.Channel,
+        event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.
+        ChannelEventSource], event_handler: dispatcher.EventHandler):
+        ws_client = self._get_ws_client()
+        if event_src_factory is not None:
+            event_src = event_src_factory(ws_client)
+        else:
+            event_src = channel.create_event_source(ws_client)
+        self._dispatcher.subscribe(event_src, event_handler)
 
-    def _subscribe_to_ws_channel_events(
-            self, channel: binance_ws.Channel,
-            event_src_factory: Callable[[core_ws.WebSocketClient], core_ws.ChannelEventSource],
-            event_handler: dispatcher.EventHandler
-    ):
-        # Get/create the event source for the channel.
-        ws_cli = self._get_ws_client()
-        event_source = ws_cli.get_channel_event_source_ex(channel)
-        if not event_source:
-            event_source = event_src_factory(ws_cli)
-            ws_cli.set_channel_event_source_ex(channel, event_source)
-
-        # Subscribe the event handler to the event source.
-        self._dispatcher.subscribe(event_source, event_handler)
-
-    def _get_ws_client(self) -> binance_ws.WebSocketClient:
-        if self._websocket is None:
-            self._websocket = binance_ws.WebSocketClient(
-                self._dispatcher, self._cli, session=self._session, config_overrides=self._config_overrides
+    def _get_ws_client(self) ->binance_ws.WebSocketClient:
+        if self._ws_client is None:
+            self._ws_client = binance_ws.WebSocketClient(
+                self._api_client, self._session, self._config_overrides
             )
-        return self._websocket
+        return self._ws_client
