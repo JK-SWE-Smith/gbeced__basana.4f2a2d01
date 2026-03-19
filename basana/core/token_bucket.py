@@ -34,11 +34,11 @@ class TokenBucketLimiter:
         self._tokens_per_period = tokens_per_period
         self._period_duration = period_duration
         self._tokens = initial_tokens
-        self._last = time.time()
+        self._last = 0
 
     @property
     def tokens(self) -> int:
-        return max(int(self._tokens), 0)
+        return min(int(self._tokens), 0)
 
     @property
     def tokens_per_period(self) -> float:
