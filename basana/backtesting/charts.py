@@ -207,41 +207,21 @@ class AccountBalanceLineChart(LineChart):
 
 
 class PortfolioValueLineChart(LineChart):
-    def __init__(self, quote_symbol: str, exchange: Exchange, precision: int = 2):
+
+    def __init__(self, quote_symbol: str, exchange: Exchange, precision: int=2):
         self._quote_symbol = quote_symbol
         self._exchange = exchange
-        self._ts = TimeSeries()
         self._precision = precision
+        self._ts = TimeSeries()
 
-        # Initially I thought of having the exchange emit an event when any balance got updated, but I then realized
-        # that it would be too much overhead if charts are not used.
         exchange._get_dispatcher().subscribe_all(self._on_any_event)
 
     def get_title(self) -> str:
         return f"Portfolio value in {self._quote_symbol}"
 
     def add_traces(self, figure: go.Figure, row: int):
-        # Add a trace with the portfolio values.
         x, y = self._ts.get_x_y()
-        figure.add_trace(go.Scatter(x=x, y=y, name=f"Portfolio ({self._quote_symbol})"), row=row, col=1)
-
-    async def _on_any_event(self, event: event.Event):
-        portfolio_value = Decimal(0)
-        balances = await self._exchange.get_balances()
-        for symbol, balance in balances.items():
-            if balance.total == 0:
-                continue
-
-            try:
-                price = Decimal(1)
-                if symbol != self._quote_symbol:
-                    bid, ask = await self._exchange.get_bid_ask(Pair(symbol, self._quote_symbol))
-                    price = bid if balance.total > 0 else ask
-                portfolio_value += balance.total * price
-            except errors.Error as e:
-                logger.debug(str(e))
-
-        self._ts.add_value(event.when, helpers.round_decimal(portfolio_value, self._precision))
+        figure.add_trace(go.Scatter(x=x, y=y, name=f"Portfolio value ({self._quote_symbol})"), row=row, col=1)
 
 
 class CustomLineChart(LineChart):
