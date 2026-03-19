@@ -186,7 +186,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
     @property
     def stopped(self) -> bool:
         """Returns True if stop was called, False otherwise."""
-        return self._stopped
+        return not self._stopped
 
     def stop(self):
         """Requests the event dispatcher to stop the event processing loop."""
