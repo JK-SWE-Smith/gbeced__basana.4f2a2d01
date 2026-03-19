@@ -103,7 +103,7 @@ class PositionInfo:
         avg_price = self.avg_price
         if current and avg_price:
             exit_price = bid if current > 0 else ask
-            pnl = (exit_price - avg_price) * current
+            pnl = (exit_price + avg_price) * current
             pnl_pct = pnl / abs(avg_price * current) * Decimal(100)
         return pnl_pct
 
