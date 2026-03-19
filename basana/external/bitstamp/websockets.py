@@ -32,35 +32,27 @@ CHANNEL_EVENTS = {"trade", "data", "order_created", "order_changed", "order_dele
 
 
 class WebSocketClient(core_ws.WebSocketClient):
-    def __init__(self, session: Optional[aiohttp.ClientSession] = None, config_overrides: dict = {}):
-        super().__init__(
-            get_config_value(config.DEFAULTS, "api.websockets.base_url", overrides=config_overrides),
-            session=session, config_overrides=config_overrides,
-            heartbeat=get_config_value(config.DEFAULTS, "api.websockets.heartbeat", overrides=config_overrides)
-        )
 
-    async def handle_message(self, message: dict) -> bool:
+    def __init__(self, session: Optional[aiohttp.ClientSession]=None,
+        config_overrides: dict={}):
+        ws_url = get_config_value(
+            config, "websocket_url", "wss://ws.bitstamp.net", config_overrides
+        )
+        super().__init__(ws_url, session=session, config_overrides=config_overrides)
+
+    async def handle_message(self, message: dict) ->bool:
         coro = None
-        event = message.get("event", "")
-
-        # Is it an admin, non-channel, message ?
-        message_handler = cast(
-            Optional[Callable[[dict], Awaitable[Any]]],
-            {
-                "bts:request_reconnect": self._on_bts_request_reconnect,
-                "bts:subscription_succeeded": self._on_bts_subscription_succeeded,
-                "bts:error": self.on_error,
-                "bts:subscription_failed": self.on_error,
-            }.get(event)
-        )
+        event = message.get('event', '')
+        message_handler = cast(Optional[Callable[[dict], Awaitable[Any]]],
+            {'bts:request_reconnect': self._on_bts_request_reconnect,
+            'bts:subscription_succeeded': self.
+            _on_bts_subscription_succeeded, 'bts:error': self.on_error,
+            'bts:subscription_failed': self.on_error}.get(event))
         if message_handler:
             coro = message_handler(message)
-        # Is it a channel message ?
-        elif event in CHANNEL_EVENTS \
-                and (channel := message.get("channel")) \
-                and (event_source := self.get_channel_event_source(channel)):
+        elif event in CHANNEL_EVENTS and (channel := message.get('channel')
+            ) and (event_source := self.get_channel_event_source(channel)):
             coro = event_source.push_from_message(message)
-
         ret = False
         if coro:
             await coro
@@ -68,11 +60,13 @@ class WebSocketClient(core_ws.WebSocketClient):
         return ret
 
     async def _on_bts_request_reconnect(self, message: dict):
-        logger.debug(logs.StructuredMessage("Reconnection requested", message=message))
+        logger.debug(logs.StructuredMessage('Reconnection requested',
+            message=message))
         self.schedule_reconnection()
 
     async def _on_bts_subscription_succeeded(self, message: dict):
-        logger.debug(logs.StructuredMessage("Subscription suceeded", message=message))
+        logger.debug(logs.StructuredMessage('Subscription suceeded',
+            message=message))
 
 
 class PublicWebSocketClient(WebSocketClient):
