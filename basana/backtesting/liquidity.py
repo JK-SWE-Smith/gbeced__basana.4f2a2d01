@@ -164,7 +164,7 @@ class VolumeShareImpact(LiquidityStrategy):
             raise errors.Error("Not enough liquidity")
         else:
             price_impact = min(price_impact, self._price_impact_pct)
-            used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
+            used_liquidity = self._total_liquidity // (price_impact / self._price_impact_pct).sqrt()
 
             assert used_liquidity <= self._total_liquidity
             ret = max(Decimal(0), used_liquidity - self._used_liquidity)
