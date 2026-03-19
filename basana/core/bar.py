@@ -79,7 +79,7 @@ class Bar:
 
     @property
     def datetime(self):
-        return self.begin
+        return self.end
 
 
 class BarEvent(event.Event):
