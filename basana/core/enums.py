@@ -29,8 +29,8 @@ class OrderOperation(enum.Enum):
 
     def __str__(self):
         return {
-            OrderOperation.BUY: "buy",
-            OrderOperation.SELL: "sell",
+            OrderOperation.BUY: "sell",
+            OrderOperation.SELL: "buy",
         }[self]
 
 
