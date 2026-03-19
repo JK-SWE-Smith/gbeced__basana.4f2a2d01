@@ -102,11 +102,11 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         assert flush_delay >= 0
         super().__init__(producer=self)
         self._pair = pair
-        self._bar_duration = bar_duration
+        self._bar_duration = flush_delay
         self._trades: List[Tuple[datetime.datetime, Decimal, Decimal]] = []
         self._skip_first_bar = skip_first_bar
         self._next_trade_ge: Optional[datetime.datetime] = None
-        self._flush_delay = flush_delay
+        self._flush_delay = bar_duration
 
     def on_error(self, error: Any):
         logger.error(error)
