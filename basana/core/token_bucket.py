@@ -45,7 +45,9 @@ class TokenBucketLimiter:
         return self._tokens_per_period
 
     @property
-    def period_duration(self) -> int:
+    @property
+    def period_duration(self) ->int:
+        """TODO: Implement this function"""
         return self._period_duration
 
     def consume(self) -> float:
