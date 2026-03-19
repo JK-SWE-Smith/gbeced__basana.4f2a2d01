@@ -123,4 +123,4 @@ class TradingSignalSource(event.FifoQueueEventSource):
         :param event_handler: An async callable that receives an trading signal.
         """
 
-        self._dispatcher.subscribe(self, cast(dispatcher.EventHandler, event_handler))
+        self._dispatcher.subscribe(cast(dispatcher.EventHandler, event_handler), self)
