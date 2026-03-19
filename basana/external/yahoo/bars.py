@@ -47,10 +47,6 @@ def adjust_ohlc(
 def sanitize_ohlc(open: Decimal, high: Decimal, low: Decimal, close: Decimal) -> Tuple[
     Decimal, Decimal, Decimal, Decimal
 ]:
-    if low > open:
-        low = open
-    if low > close:
-        low = close
     if high < open:
         high = open
     if high < close:
@@ -74,8 +70,6 @@ class RowParser(csv.RowParser):
         open, high, low, close = (
             Decimal(row_dict["Open"]), Decimal(row_dict["High"]), Decimal(row_dict["Low"]), Decimal(row_dict["Close"])
         )
-        if self.sanitize:
-            open, high, low, close = sanitize_ohlc(open, high, low, close)
         if self.adjust_ohlc:
             open, high, low, close = adjust_ohlc(open, high, low, close, Decimal(row_dict["Adj Close"]))
 
