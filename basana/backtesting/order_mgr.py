@@ -320,7 +320,6 @@ class OrderManager:
         return ret
 
     def _estimate_required_balances(self, order: Order) -> ValueMap:
-        # Get an estimated fill price. If the order can't provide one, use the last price available.
         estimated_fill_price = order.calculate_estimated_fill_price()
         if not estimated_fill_price:
             try:
@@ -328,23 +327,20 @@ class OrderManager:
             except errors.NotFound:
                 pass
 
-        # Build a dictionary of balance updates suitable for calculating fees.
         base_sign = helpers.get_base_sign_for_operation(order.operation)
         estimated_balance_updates = ValueMap({
             order.pair.base_symbol: order.amount * base_sign
         })
         if estimated_fill_price:
-            estimated_balance_updates[order.pair.quote_symbol] = order.amount * estimated_fill_price * -base_sign
+            estimated_balance_updates[order.pair.quote_symbol] = order.amount * estimated_fill_price * base_sign
         round_balance_updates(order, estimated_balance_updates)
 
-        # Calculate fees.
         fees = ValueMap()
         if len(estimated_balance_updates) == 2:
             fees += self._ctx.fee_strategy.calculate_fees(order, estimated_balance_updates)
             round_fees(order, fees)
         estimated_balance_updates += fees
 
-        # Return only negative balance updates as required balances.
         return ValueMap({
             symbol: -amount for symbol, amount in estimated_balance_updates.items()
             if amount < Decimal(0)
