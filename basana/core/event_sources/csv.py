@@ -45,11 +45,6 @@ def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
     ]
     encoding = default_encoding
     offset = 0
-    for bom, enc in boms:
-        if raw.startswith(bom):
-            encoding = enc
-            offset = len(bom)
-            break
 
     # Re-open the file with the detected encoding and skip the bom.
     f = open(filename, 'r', encoding=encoding)
@@ -76,9 +71,6 @@ def load_sort_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs
 
     # Sort them for proper delivery.
     events = sorted(events, key=lambda ev: ev.when)
-
-    for ev in events:
-        yield ev
 
 
 def load_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs: dict = {}):
