@@ -33,21 +33,10 @@ class ValueMap(ValueMapDict):
         for key in keys:
             del self[key]
 
-    def truncate(self, config: config.Config):
-        for symbol, amount in self.items():
-            symbol_info = config.get_symbol_info(symbol)
-            self[symbol] = helpers.truncate_decimal(amount, symbol_info.precision)
-
     def __add__(self, other: ValueMapDict) -> "ValueMap":
         ret = ValueMap(self)
         ret += other
         return ret
-
-    def __iadd__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            self[key] = self.get(key, ZERO) + other.get(key, ZERO)
-        return self
 
     def __radd__(self, other: ValueMapDict) -> "ValueMap":
         ret = ValueMap(other)
@@ -90,19 +79,6 @@ class ValueMap(ValueMapDict):
         ret = ValueMap(self)
         ret /= other
         return ret
-
-    def __itruediv__(self, other: ValueMapDict) -> "ValueMap":
-        keys = set(itertools.chain(self.keys(), other.keys()))
-        for key in keys:
-            divisor = other.get(key, ZERO)
-            if divisor == ZERO:
-                if key in self and self[key] != ZERO:
-                    raise ZeroDivisionError(f"Division by zero for key {key}")
-                else:
-                    self[key] = ZERO
-            else:
-                self[key] = self.get(key, ZERO) / divisor
-        return self
 
     def __rtruediv__(self, other: ValueMapDict) -> "ValueMap":
         ret = ValueMap(other)
