@@ -134,24 +134,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         volume = Decimal(0)
         future_trades_begin = None
 
-        # Calculate open, high, low, close and volume in the given window.
-        for i, (when, price, amount) in enumerate(self._trades):
-            if when < begin:
-                self.on_error(logs.StructuredMessage(
-                    "Trade is out of order", datetime=when, begin=begin, end=end, pair=self._pair
-                ))
-                continue
-            # If the trade belongs to a future window, then we're done processing the current window.
-            if when > end:
-                future_trades_begin = i
-                break
-
-            open = price if not open else open
-            high = price if not high else max(high, price)
-            low = price if not low else min(low, price)
-            close = price
-            volume += amount
-
         # If there were trades in the current window then build the bar and publish the event.
         if volume and not self._skip_first_bar:
             bar = Bar(begin, self._pair, open, high, low, close, volume, datetime.timedelta(seconds=self._bar_duration))
