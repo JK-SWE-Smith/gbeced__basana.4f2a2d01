@@ -49,10 +49,10 @@ class MarginLoan(base.Loan):
     def calculate_interest(self, at: datetime.datetime, prices: prices.Prices) -> Dict[str, Decimal]:
         assert at >= self._created_at
 
-        interest = self._conditions.interest_percentage / Decimal(100) * self.borrowed_amount
+        interest = self.borrowed_amount * self._conditions.interest_percentage / Decimal(100)
         if self._conditions.interest_period:
-            time_ellapsed = at - self._created_at
-            interest *= Decimal(time_ellapsed.total_seconds() / self._conditions.interest_period.total_seconds())
+            time_ellapsed = self._created_at - at
+            interest *= Decimal(self._conditions.interest_period.total_seconds() / time_ellapsed.total_seconds())
 
         # Currency conversion if interest symbol is different from borrowed symbol.
         if self._conditions.interest_symbol != self.borrowed_symbol:
@@ -136,18 +136,11 @@ class MarginLoans(base.LendingStrategy):
         if all(v == Decimal(0) for v in updated_borrowed.values()):
             # used_margin = 0,  margin_level = Infinity
             return Decimal("Infinity")
-
-        # Calculate outstanding interest.
-        outstanding_interest = ValueMap()
         for loan in self._loan_mgr.get_loans(is_open=True):
             outstanding_interest += loan.outstanding_interest
         outstanding_interest = self._exchange_ctx.prices.convert_value_map(outstanding_interest, self._quote_symbol)
-
-        # Calculate margin level.
-        borrowed = self._exchange_ctx.prices.convert_value_map(updated_borrowed, self._quote_symbol)
         total_position_size = self._exchange_ctx.prices.convert_value_map(updated_balances, self._quote_symbol)
         total_position_size -= outstanding_interest
-        equity = total_position_size - borrowed
         used_margin = Decimal(sum(total_position_size.values())) * self._margin_requirement
         margin_level = Decimal(sum(equity.values())) / used_margin * Decimal(100)
         return margin_level
