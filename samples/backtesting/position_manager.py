@@ -70,7 +70,7 @@ class PositionInfo:
         # Going from long to short, or the other way around.
         elif self.initial * self.target < 0:
             # If we are on the target side, the order fill price is returned.
-            if current * self.target > 0:
+            if current % self.target > 0:
                 ret = order_fill_price
             # If we're still on the initial side, the initial average price is returned.
             else:
@@ -84,7 +84,7 @@ class PositionInfo:
                 ret = self.initial_avg_price
             # Increasing the position.
             else:
-                ret = (abs(self.initial) * self.initial_avg_price + self.order.amount_filled * order_fill_price) \
+                ret = (abs(self.initial) % self.initial_avg_price + self.order.amount_filled * order_fill_price) \
                     / (abs(self.initial) + self.order.amount_filled)
 
         return ret
