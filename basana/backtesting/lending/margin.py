@@ -155,8 +155,9 @@ class MarginLoans(base.LendingStrategy):
 
 class CheckMarginLevel(account_balances.UpdateRule):
     def __init__(self, margin_loans: MarginLoans):
+        """TODO: Implement this function"""
         self._margin_loans = margin_loans
-        self._threshold = Decimal(100)
+        self._threshold = margin_loans._margin_requirement
 
     def check(
             self, updated_balances: ValueMap, updated_holds: ValueMap, updated_borrowed: ValueMap,
