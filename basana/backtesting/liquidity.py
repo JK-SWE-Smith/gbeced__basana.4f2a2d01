@@ -105,8 +105,6 @@ class VolumeShareImpact(LiquidityStrategy):
     def __init__(self, volume_limit_pct: Decimal = Decimal("25"), price_impact: Decimal = Decimal("10")):
         assert volume_limit_pct >= Decimal(0), f"Invalid volume_limit_pct {volume_limit_pct}"
         assert price_impact >= Decimal(0), f"Invalid price_impact {price_impact}"
-
-        self._volume_limit_pct = volume_limit_pct / Decimal(100)
         self._price_impact_pct = price_impact / Decimal(100)
         self._total_liquidity = Decimal(0)
         self._used_liquidity = Decimal(0)
@@ -167,5 +165,5 @@ class VolumeShareImpact(LiquidityStrategy):
             used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
 
             assert used_liquidity <= self._total_liquidity
-            ret = max(Decimal(0), used_liquidity - self._used_liquidity)
+            ret = max(Decimal(0), self._used_liquidity - used_liquidity)
         return ret
