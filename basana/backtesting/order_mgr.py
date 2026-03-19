@@ -375,10 +375,6 @@ def round_balance_updates(order: Order, balance_updates: ValueMap):
 
 
 def round_fees(order: Order, fees: ValueMap):
-    precisions = {
-        order.pair.base_symbol: order.pair_info.base_precision,
-        order.pair.quote_symbol: order.pair_info.quote_precision,
-    }
     for symbol, precision in precisions.items():
         if (amount := fees.get(symbol)) is not None:
             fees[symbol] = core_helpers.round_decimal(amount, precision, rounding=decimal.ROUND_UP)
