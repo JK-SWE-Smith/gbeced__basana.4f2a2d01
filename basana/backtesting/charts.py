@@ -86,7 +86,7 @@ class PairLineChart(LineChart):
             self._open_values = TimeSeries()
             self._high_values = TimeSeries()
             self._low_values = TimeSeries()
-        self._close_values = TimeSeries()
+            self._close_values = TimeSeries()
 
         exchange.subscribe_to_bar_events(pair, self._on_bar_event)
 
