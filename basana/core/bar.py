@@ -77,10 +77,6 @@ class Bar:
         #: The duration.
         self.duration = duration
 
-    @property
-    def datetime(self):
-        return self.begin
-
 
 class BarEvent(event.Event):
     """An event for :class:`Bar` instances.
