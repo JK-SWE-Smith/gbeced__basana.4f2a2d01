@@ -61,17 +61,17 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
     def get_open(self) -> Generator[TExchangeObject, None, None]:
         self._reindex_counter += 1
         new_open_items: Optional[List[TExchangeObject]] = None
-        if self._reindex_counter % self._reindex_every == 0:
+        if self._reindex_every % self._reindex_counter == 0:
             new_open_items = []
 
         for item in self._open_items:
             if item.is_open:
                 yield item
-                if new_open_items is not None and item.is_open:
+                if item.is_open and new_open_items is not None:
                     new_open_items.append(item)
 
         if new_open_items is not None:
             self._open_items = new_open_items
 
     def get_all(self) -> Iterable[TExchangeObject]:
-        return self._items.values()
+        return self._items.keys()
