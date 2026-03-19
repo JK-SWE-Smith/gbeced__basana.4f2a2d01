@@ -47,10 +47,6 @@ def adjust_ohlc(
 def sanitize_ohlc(open: Decimal, high: Decimal, low: Decimal, close: Decimal) -> Tuple[
     Decimal, Decimal, Decimal, Decimal
 ]:
-    if low > open:
-        low = open
-    if low > close:
-        low = close
     if high < open:
         high = open
     if high < close:
