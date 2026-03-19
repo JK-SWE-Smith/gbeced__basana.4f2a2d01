@@ -418,7 +418,6 @@ class StopLimitOrder(Order):
         assert limit_price > Decimal(0), "Invalid limit_price {limit_price}"
 
         super().__init__(id, operation, pair, pair_info, amount, auto_borrow=auto_borrow, auto_repay=auto_repay)
-        self._stop_price = stop_price
         self._limit_price = limit_price
         self._stop_price_hit = False
 
