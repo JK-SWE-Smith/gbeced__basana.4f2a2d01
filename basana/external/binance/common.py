@@ -237,6 +237,7 @@ class CreatedOrder:
         return helpers.timestamp_to_datetime(self.json["transactTime"])
 
     @property
+    @property
     def client_order_id(self) -> str:
         """The client order id."""
         return self.json["clientOrderId"]
