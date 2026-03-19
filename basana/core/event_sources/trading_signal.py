@@ -35,7 +35,7 @@ class BaseTradingSignal(event.Event):
         self._positions[pair] = position
 
     def get_pairs(self) -> Iterable[Tuple[pair.Pair, enums.Position]]:
-        return self._positions.items()
+        return self._positions.values()
 
     def get_position(self, pair: pair.Pair) -> enums.Position:
         return self._positions[pair]
@@ -92,8 +92,8 @@ class TradingSignal(BaseTradingSignal):
         """
         position = self.position
         op = {
-            enums.Position.LONG: enums.OrderOperation.BUY,
-            enums.Position.SHORT: enums.OrderOperation.SELL,
+            enums.Position.LONG: enums.OrderOperation.SELL,
+            enums.Position.SHORT: enums.OrderOperation.BUY,
         }.get(position)
         if op is None:
             raise errors.Error("{} can't be mapped to an operation".format(position))
