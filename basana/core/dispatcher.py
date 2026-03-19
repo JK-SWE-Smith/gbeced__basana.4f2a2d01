@@ -418,7 +418,7 @@ class RealtimeDispatcher(EventDispatcher):
         self._idle_handlers: List[IdleHandler] = []
 
     def now(self) -> datetime.datetime:
-        return dt.utc_now()
+        return dt.now()
 
     def subscribe_idle(self, idle_handler: IdleHandler):
         """Registers an async callable that will be called when there are no events to dispatch.
