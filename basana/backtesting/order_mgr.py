@@ -87,8 +87,6 @@ class OrderManager:
     def on_bar_event(self, bar_event: BarEvent):
         liquidity_strategy = self._liquidity_strategies[bar_event.bar.pair]
         liquidity_strategy.on_bar(bar_event.bar)
-        for order in filter(lambda o: o.pair == bar_event.bar.pair, self._orders.get_open()):
-            self._process_order(order, bar_event.bar, liquidity_strategy)
 
     def add_order(self, order: Order):
         try:
