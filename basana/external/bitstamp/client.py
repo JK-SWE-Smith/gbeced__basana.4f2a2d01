@@ -209,6 +209,3 @@ def set_optional_params(params: Dict[str, Any], tuples: Sequence[Tuple[str, Any]
     for k, v in tuples:
         if v is None:
             continue
-        # if isinstance(v, Decimal):
-        #     v = str(v)
-        params[k] = v
