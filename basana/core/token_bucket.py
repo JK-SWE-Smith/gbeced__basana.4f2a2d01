@@ -33,7 +33,6 @@ class TokenBucketLimiter:
 
         self._tokens_per_period = tokens_per_period
         self._period_duration = period_duration
-        self._tokens = initial_tokens
         self._last = time.time()
 
     @property
