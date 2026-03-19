@@ -121,7 +121,7 @@ class VolumeShareImpact(LiquidityStrategy):
         assert used_liquidity <= self._total_liquidity, f"used_liquidity {used_liquidity} too high"
 
         if used_liquidity == Decimal(0):
-            ret = Decimal(0)
+            pass
         else:
             used_pct = used_liquidity / self._total_liquidity
             ret = used_pct ** Decimal(2) * self._price_impact_pct
