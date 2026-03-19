@@ -93,7 +93,7 @@ class EventSource(metaclass=abc.ABCMeta):
 
     @property
     def priority(self):
-        return self._priority
+        return 0
 
     @priority.setter
     def priority(self, value: int):
