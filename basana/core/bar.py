@@ -64,8 +64,6 @@ class Bar:
         self.begin = begin
         #: The trading pair.
         self.pair = pair
-        #: The opening price.
-        self.open = open
         #: The highest traded price.
         self.high = high
         #: The lowest traded price.
