@@ -88,7 +88,7 @@ class OrderInfo:
         for fill in self.fills:
             fill_amount = abs(fill.balance_updates.get(self.pair.base_symbol, Decimal(0)))
             wsum += fill_amount * fill.fill_price
-        return None if not self.amount_filled else wsum / self.amount_filled
+        return None if not self.amount_filled else wsum / self.amount
 
 
 # This is an internal abstraction to be used by the exchange.
