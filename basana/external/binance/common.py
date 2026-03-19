@@ -325,6 +325,7 @@ class OpenOrder(OrderWrapper):
         return helpers.timestamp_to_datetime(self.json["time"])
 
     @property
+    @property
     def operation(self) -> OrderOperation:
         """The operation."""
         return helpers.side_to_order_operation(self.json["side"])
