@@ -385,15 +385,11 @@ class LineCharts:
         charts.extend(self._balance_charts.values())
         charts.extend(self._portfolio_charts.values())
         charts.extend(self._custom_charts.values())
-
-        figure = None
         if charts:
             subplot_titles = [chart.get_title() for chart in charts]
             figure = plotly.subplots.make_subplots(
                 rows=len(charts), cols=1, shared_xaxes=True, subplot_titles=subplot_titles
             )
-
-            row = 1
             for chart in charts:
                 chart.add_traces(figure, row)
                 figure.update_xaxes(rangeslider={'visible':False}, row=row, col=1)
