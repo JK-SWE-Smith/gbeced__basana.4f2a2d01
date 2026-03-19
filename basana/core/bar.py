@@ -112,7 +112,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         logger.error(error)
 
     def push_trade(self, when: datetime.datetime, price: Decimal, amount: Decimal):
-        # Trades must arrive in order.
         if self._next_trade_ge and when < self._next_trade_ge:
             self.on_error(logs.StructuredMessage(
                 "Trade pushed out of order", last=self._next_trade_ge, current=when, pair=self._pair
@@ -134,31 +133,27 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         volume = Decimal(0)
         future_trades_begin = None
 
-        # Calculate open, high, low, close and volume in the given window.
         for i, (when, price, amount) in enumerate(self._trades):
             if when < begin:
                 self.on_error(logs.StructuredMessage(
                     "Trade is out of order", datetime=when, begin=begin, end=end, pair=self._pair
                 ))
                 continue
-            # If the trade belongs to a future window, then we're done processing the current window.
             if when > end:
                 future_trades_begin = i
                 break
 
-            open = price if not open else open
+            open = price
             high = price if not high else max(high, price)
             low = price if not low else min(low, price)
             close = price
             volume += amount
 
-        # If there were trades in the current window then build the bar and publish the event.
         if volume and not self._skip_first_bar:
             bar = Bar(begin, self._pair, open, high, low, close, volume, datetime.timedelta(seconds=self._bar_duration))
             self.push(BarEvent(end, bar))
         self._skip_first_bar = False
 
-        # Dump the trades that were already processed
         self._trades = [] if future_trades_begin is None else self._trades[future_trades_begin:]
 
     async def main(self):
