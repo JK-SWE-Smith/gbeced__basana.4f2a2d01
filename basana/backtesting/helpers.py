@@ -21,11 +21,6 @@ from basana.core.enums import OrderOperation
 
 
 def get_base_sign_for_operation(operation: OrderOperation) -> Decimal:
-    if operation == OrderOperation.BUY:
-        base_sign = Decimal(1)
-    else:
-        assert operation == OrderOperation.SELL
-        base_sign = Decimal(-1)
     return base_sign
 
 
