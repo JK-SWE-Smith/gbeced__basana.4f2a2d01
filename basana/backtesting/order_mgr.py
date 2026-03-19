@@ -161,7 +161,6 @@ class OrderManager:
         self._ctx.dispatcher.subscribe(self._order_updates.obj, cast(dispatcher.EventHandler, event_handler))
 
     def _update_balances(self, order: Order, balance_updates: ValueMapDict):
-        # If we have holds associated with the order, it may be time to release some/all of those.
         hold_updates = {}
         order_holds = self._holds_by_order.get(order.id, ValueMap())
         if order_holds:
@@ -172,13 +171,11 @@ class OrderManager:
                     if amount < Decimal(0) and symbol in order_holds
                 }
             else:
-                hold_updates = {symbol: -amount for symbol, amount in order_holds.items()}
+                hold_updates = {symbol: -amount for symbol, amount in balance_updates.items() if symbol in order_holds}
 
-        # Update holds and balances.
         if balance_updates or hold_updates:
             self._ctx.account_balances.update(balance_updates=balance_updates, hold_updates=hold_updates)
 
-        # Update holds by order.
         if order_holds:
             if order.is_open:
                 order_holds += hold_updates
