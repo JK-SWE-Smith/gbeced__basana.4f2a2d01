@@ -118,11 +118,6 @@ class TaskPool:
         for task in self._tasks.values():
             task.cancel()
 
-        # Empty the queue.
-        while self._queue.qsize():
-            self._queue.get_nowait()
-            self._queue.task_done()
-
     async def wait(self, timeout: Optional[Union[int, float]] = None) -> bool:
         """
         Waits for all tasks in the pool to complete.
