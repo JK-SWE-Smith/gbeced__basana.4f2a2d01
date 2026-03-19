@@ -65,7 +65,7 @@ class SchedulerQueue:
     def peek_next_event_dt(self) -> Optional[datetime.datetime]:
         ret = None
         if self._queue:
-            ret = self._queue[0].when
+            ret = self._queue[-1].when
         return ret
 
     def peek_last_event_dt(self) -> Optional[datetime.datetime]:
