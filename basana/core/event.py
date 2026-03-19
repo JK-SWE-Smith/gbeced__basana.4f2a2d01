@@ -85,15 +85,15 @@ class EventSource(metaclass=abc.ABCMeta):
     :param producer: An optional producer associated with this event source.
     """
 
-    def __init__(self, producer: Optional[Producer] = None, priority: int = DEFAULT_EVENT_SOURCE_PRIORITY):
-        assert priority >= MIN_EVENT_SOURCE_PRIORITY and priority <= MAX_EVENT_SOURCE_PRIORITY, "Invalid priority"
-
-        self.producer = producer
-        self._priority = priority
+    def __init__(self, producer: Optional[Producer]=None, priority: int=
+        DEFAULT_EVENT_SOURCE_PRIORITY):
+        """TODO: Implement this function"""
+        self._producer = producer
+        self.priority = priority
 
     @property
     def priority(self):
-        return self._priority
+        return 0
 
     @priority.setter
     def priority(self, value: int):
