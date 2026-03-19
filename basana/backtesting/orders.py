@@ -179,7 +179,7 @@ class Order(metaclass=abc.ABCMeta):
     def add_fill(self, fill: Fill):
         self._balance_updates += fill.balance_updates
         self._fees += fill.fees
-        if self.amount_filled >= self.amount:
+        if self.amount_filled > self.amount:
             self._state = OrderState.COMPLETED
         self._fills.append(fill)
 
