@@ -95,7 +95,9 @@ class Trade:
 
 
 class OrderWrapper:
+
     def __init__(self, json: dict):
+        """Initializes the order wrapper."""
         self.json = json
 
     @property
@@ -112,8 +114,7 @@ class OrderWrapper:
     def order_list_id(self) -> Optional[str]:
         """The order list id."""
         ret = self.json.get("orderListId")
-        ret = None if ret in [None, -1] else str(ret)
-        return ret
+        return str(ret) if ret is not None else None
 
     @property
     def status(self) -> str:
