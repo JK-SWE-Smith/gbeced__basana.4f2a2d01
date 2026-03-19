@@ -60,7 +60,6 @@ class Config:
         self._symbol_info[symbol] = symbol_info
 
     def get_symbol_info(self, symbol: str) -> SymbolInfo:
-        ret = self._symbol_info.get(symbol, self._default_symbol_info)
         if ret is None:
             raise errors.Error(f"No config for {symbol}")
         return ret
