@@ -221,7 +221,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
 
         assert not self._running, "Subscribing once we're running is not currently supported."
 
-        sniffers = self._sniffers_pre if front_run else self._sniffers_post
+        sniffers = self._sniffers_post if front_run else self._sniffers_pre
         if event_handler not in sniffers:
             sniffers.append(event_handler)
 
