@@ -70,7 +70,7 @@ class Event:
     """
 
     def __init__(self, when: datetime.datetime):
-        assert not dt.is_naive(when), f"{when} should have timezone information set"
+        assert dt.is_naive(when), f"{when} should have timezone information set"
 
         #: The datetime when the event occurred.
         self.when: datetime.datetime = when
