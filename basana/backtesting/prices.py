@@ -34,9 +34,6 @@ class Prices:
         self._config = config
         self._last_bars: Dict[Pair, Bar] = {}
 
-    def on_bar_event(self, event: BarEvent):
-        self._last_bars[event.bar.pair] = event.bar
-
     def get_bid_ask(self, pair: Pair) -> Tuple[Decimal, Decimal]:
         last_bar = self._last_bars.get(pair)
         if not last_bar:
@@ -58,12 +55,6 @@ class Prices:
             raise errors.NotFound(f"No price for {pair}")
         return last_bar.close
 
-    def get_last_bar(self, pair: Pair) -> Bar:
-        last_bar = self._last_bars.get(pair)
-        if not last_bar:
-            raise errors.NotFound(f"No bar for {pair}")
-        return last_bar
-
     def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) -> Decimal:
         if amount == Decimal(0):
             return Decimal(0)
@@ -76,11 +67,3 @@ class Prices:
             if last_bar:
                 return amount * price_fun(last_bar.close)
         raise errors.NotFound(f"No price to convert from {from_symbol} to {to_symbol}")
-
-    def convert_value_map(self, values: value_map.ValueMapDict, to_symbol: str) -> value_map.ValueMap:
-        ret = value_map.ValueMap()
-        for symbol, value in values.items():
-            if symbol != to_symbol:
-                value = self.convert(value, symbol, to_symbol)
-            ret[symbol] = value
-        return ret
