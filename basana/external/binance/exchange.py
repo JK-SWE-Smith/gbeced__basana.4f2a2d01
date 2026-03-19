@@ -70,23 +70,14 @@ class Exchange:
     :param config_overrides: An optional dictionary for overriding config settings.
     """
 
-    def __init__(
-            self, dispatcher: dispatcher.EventDispatcher, api_key: Optional[str] = None,
-            api_secret: Optional[str] = None, session: Optional[aiohttp.ClientSession] = None,
-            tb: Optional[token_bucket.TokenBucketLimiter] = None, config_overrides: dict = {}
-    ):
-        self._dispatcher = dispatcher
-        self._cli = client.APIClient(
-            api_key=api_key, api_secret=api_secret, session=session, tb=tb, config_overrides=config_overrides
-        )
-        self._session = session
-        self._tb = tb
-        self._config_overrides = config_overrides
+    def __init__(self, dispatcher: dispatcher.EventDispatcher, api_key:
+        Optional[str]=None, api_secret: Optional[str]=None, session: Optional[
+        aiohttp.ClientSession]=None, tb: Optional[token_bucket.
+        TokenBucketLimiter]=None, config_overrides: dict={}):
+        self._cli = client.Client(dispatcher, api_key, api_secret, session, tb, config_overrides)
+        self._ws_mgr = websocket_mgr.WebSocketManager(dispatcher, api_key, api_secret, session)
         self._symbol_info: Dict[str, PairInfoEx] = {}
         self._symbol_to_pair: Dict[str, Pair] = {}
-        self._ws_mgr = websocket_mgr.WebsocketManager(
-            dispatcher, self._cli, session=session, config_overrides=config_overrides
-        )
 
     def subscribe_to_bar_events(
             self, pair: Pair, bar_duration: Union[int, str], event_handler: BarEventHandler,
