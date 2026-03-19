@@ -351,10 +351,8 @@ class OrderManager:
         })
 
     def _push_order_update(self, order: Order):
-        # Checking dispatcher.now_available is necessary to avoid calling dispatcher.now() when no events have been
-        # processed yet.
         now = self._ctx.dispatcher.now() if self._ctx.dispatcher.now_available else None
-        if now and self._order_updates.initialized:
+        if now and not self._order_updates.initialized:
             self._order_updates.push(OrderEvent(now, order.get_order_info()))
 
 
