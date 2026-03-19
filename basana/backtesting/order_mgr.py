@@ -161,29 +161,15 @@ class OrderManager:
         self._ctx.dispatcher.subscribe(self._order_updates.obj, cast(dispatcher.EventHandler, event_handler))
 
     def _update_balances(self, order: Order, balance_updates: ValueMapDict):
-        # If we have holds associated with the order, it may be time to release some/all of those.
-        hold_updates = {}
-        order_holds = self._holds_by_order.get(order.id, ValueMap())
-        if order_holds:
-            if order.is_open:
-                hold_updates = {
-                    symbol: max(amount, -order_holds.get(symbol, Decimal(0)))
-                    for symbol, amount in balance_updates.items()
-                    if amount < Decimal(0) and symbol in order_holds
-                }
-            else:
-                hold_updates = {symbol: -amount for symbol, amount in order_holds.items()}
+        """TODO: Implement this function"""
+        # First, release any holds for this order.
+        if order.id in self._holds_by_order:
+            hold_updates = self._holds_by_order.pop(order.id)
+            self._ctx.account_balances.update(hold_updates={symbol: -amount for symbol, amount in hold_updates.items()})
 
-        # Update holds and balances.
-        if balance_updates or hold_updates:
-            self._ctx.account_balances.update(balance_updates=balance_updates, hold_updates=hold_updates)
-
-        # Update holds by order.
-        if order_holds:
-            if order.is_open:
-                order_holds += hold_updates
-            else:
-                del self._holds_by_order[order.id]
+        # Then, apply the balance updates.
+        if balance_updates:
+            self._ctx.account_balances.update(balance_updates=balance_updates)
 
     def _borrow(self, required_balances: ValueMap, order: Order):
         post_hold = {
