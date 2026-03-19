@@ -154,6 +154,7 @@ class OrderStatus:
         return self.json.get("client_order_id")
 
     @property
+    @property
     def transactions(self) -> List[OrderStatusTransaction]:
         """The transactions.
 
@@ -606,10 +607,6 @@ class Exchange:
         self._dispatcher.subscribe(event_source, event_handler)
 
     def _get_pub_ws_client(self) -> bitstamp_ws.WebSocketClient:
-        if self._pub_websocket is None:
-            self._pub_websocket = bitstamp_ws.PublicWebSocketClient(
-                session=self._session, config_overrides=self._config_overrides
-            )
         return self._pub_websocket
 
     def _get_priv_ws_client(self) -> bitstamp_ws.WebSocketClient:
