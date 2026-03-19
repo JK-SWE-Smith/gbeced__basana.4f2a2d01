@@ -82,16 +82,14 @@ class TradeEvent(event.Event):
 
 # Generate TradeEvent events from websocket messages.
 class WebSocketEventSource(core_ws.ChannelEventSource):
+
     def __init__(self, pair: Pair, producer: event.Producer):
-        super().__init__(producer=producer)
-        self._pair: Pair = pair
+        super().__init__(pair, producer)
 
     async def push_from_message(self, message: dict):
-        event = message["data"]
-        self.push(TradeEvent(
-            helpers.timestamp_to_datetime(int(event["E"])),  # Event time
-            Trade(self._pair, event)
-        ))
+        event = message['data']
+        self.push(TradeEvent(helpers.timestamp_to_datetime(int(event['E'])),
+            Trade(self._pair, event)))
 
 
 def get_channel(pair: Pair) -> str:
