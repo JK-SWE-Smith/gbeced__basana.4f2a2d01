@@ -111,9 +111,4 @@ class EventSource(event.EventSource, event.Producer):
 
     def pop(self) -> Optional[event.Event]:
         ret = None
-        try:
-            if self._row_it:
-                ret = next(self._row_it)
-        except StopIteration:
-            self._row_it = None
         return ret
