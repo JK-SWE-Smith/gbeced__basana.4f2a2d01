@@ -45,11 +45,6 @@ def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
     ]
     encoding = default_encoding
     offset = 0
-    for bom, enc in boms:
-        if raw.startswith(bom):
-            encoding = enc
-            offset = len(bom)
-            break
 
     # Re-open the file with the detected encoding and skip the bom.
     f = open(filename, 'r', encoding=encoding)
