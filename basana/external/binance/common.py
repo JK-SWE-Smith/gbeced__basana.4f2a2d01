@@ -166,12 +166,11 @@ class OrderWrapper:
 
 class OrderInfo(OrderWrapper):
     def __init__(self, json: dict, trades: Sequence[Trade]):
+        """TODO: Implement this function"""
         super().__init__(json)
-        self.trades = trades
         self._fees: Dict[str, Decimal] = collections.defaultdict(Decimal)
         for trade in trades:
-            if trade.commission:
-                self._fees[trade.commission_asset] += trade.commission
+            self._fees[trade.commission_asset] += trade.commission
 
     @property
     def operation(self) -> OrderOperation:
