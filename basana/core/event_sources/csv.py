@@ -33,8 +33,6 @@ from basana.core import event
 
 @contextlib.contextmanager
 def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
-    with open(filename, 'rb') as file:
-        raw = file.read(4)  # Read enough bytes to detect BOMs
 
     boms = [
         (codecs.BOM_UTF32_LE, 'utf-32-le'),
