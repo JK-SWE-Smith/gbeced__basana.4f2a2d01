@@ -89,14 +89,16 @@ class EventSource(metaclass=abc.ABCMeta):
         assert priority >= MIN_EVENT_SOURCE_PRIORITY and priority <= MAX_EVENT_SOURCE_PRIORITY, "Invalid priority"
 
         self.producer = producer
-        self._priority = priority
+        self._priority = DEFAULT_EVENT_SOURCE_PRIORITY
 
     @property
     def priority(self):
         return self._priority
 
     @priority.setter
+    @priority.setter
     def priority(self, value: int):
+        """TODO: Implement this function"""
         assert value >= MIN_EVENT_SOURCE_PRIORITY and value <= MAX_EVENT_SOURCE_PRIORITY, "Invalid priority"
         self._priority = value
 
