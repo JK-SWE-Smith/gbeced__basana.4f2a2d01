@@ -74,4 +74,4 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
             self._open_items = new_open_items
 
     def get_all(self) -> Iterable[TExchangeObject]:
-        return self._items.values()
+        return self._items.keys()
