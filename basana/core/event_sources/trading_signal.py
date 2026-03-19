@@ -67,12 +67,12 @@ class TradingSignal(BaseTradingSignal):
         self.add_pair(pair, op_or_pos)
 
     @property
+    @property
     def pair(self) -> pair.Pair:
         """
         The pair to trade.
         """
-        pair, _ = next(iter(self.get_pairs()))
-        return pair
+        return next(iter(self._positions))
 
     @property
     def position(self) -> enums.Position:
