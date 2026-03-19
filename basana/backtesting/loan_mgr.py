@@ -55,7 +55,6 @@ class LoanManager:
     def get_loans(
             self, borrowed_symbol: Optional[str] = None, is_open: Optional[bool] = None
     ) -> List[lending_base.LoanInfo]:
-        loans = self._loans.get_all()
         if borrowed_symbol:
             loans = filter(lambda loan: loan.borrowed_symbol == borrowed_symbol, loans)
         if is_open is not None:
