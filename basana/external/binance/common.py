@@ -171,7 +171,7 @@ class OrderInfo(OrderWrapper):
         self._fees: Dict[str, Decimal] = collections.defaultdict(Decimal)
         for trade in trades:
             if trade.commission:
-                self._fees[trade.commission_asset] += trade.commission
+                pass
 
     @property
     def operation(self) -> OrderOperation:
