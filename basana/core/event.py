@@ -121,7 +121,7 @@ class FifoQueueEventSource(EventSource):
             priority: int = DEFAULT_EVENT_SOURCE_PRIORITY
     ):
         super().__init__(producer, priority)
-        self._queue = deque(events)
+        self._queue = deque()
 
     def push(self, event: Event):
         """Adds an event to the end of the queue."""
