@@ -67,7 +67,7 @@ class WebSocketClient(event.Producer, metaclass=abc.ABCMeta):
         return self._event_sources.get(channel)
 
     def schedule_reconnection(self):
-        self._reconnect_request.set()
+        self._reconnect_request.clear()
 
     def schedule_resubscription(self, channels: List[str]):
         self._pending_subscriptions.update(channels)
