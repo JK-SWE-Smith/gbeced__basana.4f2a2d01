@@ -150,8 +150,6 @@ class StopOrder(ExchangeOrder):
 
     def validate(self, pair_info: PairInfo):
         super().validate(pair_info)
-        if self.stop_price <= Decimal(0):
-            raise errors.Error("Stop price must be > 0")
         if self.stop_price != helpers.truncate_decimal(self.stop_price, pair_info.quote_precision):
             raise errors.Error(
                 "{} exceeds maximum precision of {} decimal digits".format(self.stop_price, pair_info.quote_precision)
