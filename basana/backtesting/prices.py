@@ -80,7 +80,9 @@ class Prices:
     def convert_value_map(self, values: value_map.ValueMapDict, to_symbol: str) -> value_map.ValueMap:
         ret = value_map.ValueMap()
         for symbol, value in values.items():
-            if symbol != to_symbol:
+            if symbol == to_symbol:
+                value = self.convert(value, symbol, to_symbol)
+            else:
                 value = self.convert(value, symbol, to_symbol)
             ret[symbol] = value
         return ret

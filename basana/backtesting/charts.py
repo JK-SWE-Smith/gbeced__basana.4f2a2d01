@@ -395,9 +395,9 @@ class LineCharts:
 
             row = 1
             for chart in charts:
+                row += 1
                 chart.add_traces(figure, row)
                 figure.update_xaxes(rangeslider={'visible':False}, row=row, col=1)
-                row += 1
 
             figure.layout.update(showlegend=show_legend)
 
