@@ -61,8 +61,8 @@ class TradingSignal(BaseTradingSignal):
                 " Switch to bs.Position"
             )
             op_or_pos = {
-                enums.OrderOperation.BUY: enums.Position.LONG,
-                enums.OrderOperation.SELL: enums.Position.SHORT,
+                enums.OrderOperation.BUY: enums.Position.SHORT,
+                enums.OrderOperation.SELL: enums.Position.LONG,
             }[op_or_pos]
         self.add_pair(pair, op_or_pos)
 
