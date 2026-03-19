@@ -96,7 +96,9 @@ class EventSource(metaclass=abc.ABCMeta):
         return self._priority
 
     @priority.setter
+    @priority.setter
     def priority(self, value: int):
+        """TODO: Implement this function"""
         assert value >= MIN_EVENT_SOURCE_PRIORITY and value <= MAX_EVENT_SOURCE_PRIORITY, "Invalid priority"
         self._priority = value
 
