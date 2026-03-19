@@ -59,7 +59,9 @@ class PublicChannel(Channel):
         self._name = name
 
     @property
-    def alias(self) -> str:
+    @property
+    def alias(self) ->str:
+        """TODO: Implement this function"""
         return self._name
 
     @property
@@ -68,76 +70,55 @@ class PublicChannel(Channel):
 
 
 class WebSocketClient(core_ws.WebSocketClient):
-    def __init__(
-            self, dispatcher: dispatcher.EventDispatcher, api_client: client.APIClient,
-            session: Optional[aiohttp.ClientSession] = None, config_overrides: dict = {}
-    ):
-        url = urljoin(
-            get_config_value(config.DEFAULTS, "api.websockets.base_url", overrides=config_overrides),
-            "/stream"
-        )
-        super().__init__(
-            url, session=session, config_overrides=config_overrides,
-            heartbeat=get_config_value(config.DEFAULTS, "api.websockets.heartbeat", overrides=config_overrides)
-        )
-        self._dispatcher = dispatcher
+
+    def __init__(self, dispatcher: dispatcher.EventDispatcher, api_client:
+        client.APIClient, session: Optional[aiohttp.ClientSession]=None,
+        config_overrides: dict={}):
+        super().__init__(dispatcher, session, config_overrides)
         self._cli = api_client
         self._alias_to_channel: Dict[str, Channel] = {}
         self._stream_to_channel: Dict[str, Channel] = {}
-        self._next_keep_alive: Dict[str, datetime.datetime] = {}
-        self._next_msg_id = int(time.time() * 1000)
+        self._msg_id: int = 0
+        self._channel_event_sources: Dict[Channel, core_ws.ChannelEventSource] = {}
 
-    def set_channel_event_source_ex(self, channel: Channel, event_source: core_ws.ChannelEventSource):
-        assert channel.alias not in self._alias_to_channel, "channel already registered"
-        super().set_channel_event_source(channel.alias, event_source)
-        self._alias_to_channel[channel.alias] = channel
+    def set_channel_event_source_ex(self, channel: Channel, event_source:
+        core_ws.ChannelEventSource):
+        self._channel_event_sources[channel] = event_source
 
-    def get_channel_event_source_ex(self, channel: Channel) -> Optional[core_ws.ChannelEventSource]:
-        return super().get_channel_event_source(channel.alias)
+    def get_channel_event_source_ex(self, channel: Channel) ->Optional[core_ws
+        .ChannelEventSource]:
+        return self._channel_event_sources.get(channel)
 
-    async def subscribe_to_channels(self, channel_aliases: List[str], ws_cli: aiohttp.ClientWebSocketResponse):
-        logger.debug(logs.StructuredMessage("Subscribing", src=self, channels=channel_aliases))
-
-        # Give a chance for dynamic channels to resolve the stream name.
-        channels: List[Channel] = [self._alias_to_channel[alias] for alias in channel_aliases]
-        await asyncio.gather(*[
-            channel.resolve_stream_name(self._cli) for channel in channels
-        ])
-        self._stream_to_channel.update({
-            channel.stream: channel for channel in channels
-        })
-
+    async def subscribe_to_channels(self, channel_aliases: List[str],
+        ws_cli: aiohttp.ClientWebSocketResponse):
+        logger.debug(logs.StructuredMessage('Subscribing', src=self,
+            channels=channel_aliases))
+        channels: List[Channel] = [self._alias_to_channel[alias] for alias in
+            channel_aliases]
+        await asyncio.gather(*[channel.resolve_stream_name(self._cli) for
+            channel in channels])
+        self._stream_to_channel.update({channel.stream: channel for channel in
+            channels})
         msg_id = self._get_next_msg_id()
-        await ws_cli.send_str(json.dumps({
-            "id": msg_id,
-            "method": "SUBSCRIBE",
-            "params": [channel.stream for channel in channels]
-        }))
-
-        # Schedule keep alives.
+        await ws_cli.send_str(json.dumps({'id': msg_id, 'method':
+            'SUBSCRIBE', 'params': [channel.stream for channel in channels]}))
         for channel in channels:
             self._schedule_keep_alive(channel)
 
-    async def handle_message(self, message: dict) -> bool:
+    async def handle_message(self, message: dict) ->bool:
         coro = None
-
-        # A response to a message we sent.
-        if {"result", "id"} <= set(message.keys()):
+        if {'result', 'id'} <= set(message.keys()):
             coro = self._on_response(message)
-        # A message associated to a channel.
-        elif stream := message.get("stream"):
+        elif (stream := message.get('stream')):
             channel = self._stream_to_channel.get(stream)
-            assert channel, f"{stream} could not be mapped to a channel instance"
-            # Resubscribe to the channel if the listen key expired.
-            if message.get("data", {}).get("e") == "listenKeyExpired":
+            assert channel, f'{stream} could not be mapped to a channel instance'
+            if message.get('data', {}).get('e') == 'listenKeyExpired':
                 logger.debug(logs.StructuredMessage(
-                    "License key expired. Scheduling re-subscription", alias=channel.alias
-                ))
+                    'License key expired. Scheduling re-subscription',
+                    alias=channel.alias))
                 self.schedule_resubscription([channel.alias])
-            # Get the event source for the channel alias.
-            if event_source := self.get_channel_event_source(channel.alias):
+            if (event_source := self.get_channel_event_source(channel.alias)):
                 coro = event_source.push_from_message(message)
-
         ret = False
         if coro:
             await coro
@@ -145,28 +126,25 @@ class WebSocketClient(core_ws.WebSocketClient):
         return ret
 
     async def _on_response(self, message: dict):
-        if message["result"] is not None:
+        if message['result'] is not None:
             await self.on_error(message)
 
-    def _get_next_msg_id(self) -> int:
-        ret = self._next_msg_id
-        self._next_msg_id += 1
-        return ret
+    def _get_next_msg_id(self) ->int:
+        self._msg_id += 1
+        return self._msg_id
 
-    def _keep_alive_channel(self, channel: Channel) -> dispatcher.SchedulerJob:
-        async def scheduler_job():
-            if self._next_keep_alive[channel.alias] <= self._dispatcher.now():
-                logger.debug(logs.StructuredMessage("Channel keep alive", alias=channel.alias))
-                try:
-                    await channel.keep_alive(self._cli)
-                finally:
-                    self._schedule_keep_alive(channel)
-        return scheduler_job
+    def _keep_alive_channel(self, channel: Channel) ->dispatcher.SchedulerJob:
+        return dispatcher.SchedulerJob(
+            channel.keep_alive(self._cli),
+            f"keep alive for {channel.alias}"
+        )
 
     def _schedule_keep_alive(self, channel: Channel):
-        period = channel.keep_alive_period(self._config_overrides)
-        if period:
-            schedule_dt = self._dispatcher.now() + period
-            logger.debug(logs.StructuredMessage("Scheduling keep alive", when=schedule_dt, alias=channel.alias))
-            self._next_keep_alive[channel.alias] = schedule_dt
-            self._dispatcher.schedule(schedule_dt, self._keep_alive_channel(channel))
+        period = channel.keep_alive_period()
+        if period is not None:
+            self._dispatcher.schedule_repeating(
+                period,
+                self._keep_alive_channel,
+                channel,
+                f"Keep alive for {channel.alias}"
+            )
