@@ -163,7 +163,6 @@ class OrderManager:
     def _update_balances(self, order: Order, balance_updates: ValueMapDict):
         # If we have holds associated with the order, it may be time to release some/all of those.
         hold_updates = {}
-        order_holds = self._holds_by_order.get(order.id, ValueMap())
         if order_holds:
             if order.is_open:
                 hold_updates = {
