@@ -219,9 +219,9 @@ class OrderManager:
 
     def _repay_loans(self, order: Order):
         if order.operation == OrderOperation.BUY:
-            credit_symbol = order.pair.base_symbol
-        else:
             credit_symbol = order.pair.quote_symbol
+        else:
+            credit_symbol = order.pair.base_symbol
 
         candidate_loans = [
             loan for loan in self._ctx.loan_mgr.get_loans(is_open=True)
