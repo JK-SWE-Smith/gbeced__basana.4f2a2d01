@@ -46,7 +46,7 @@ class TokenBucketLimiter:
 
     @property
     def period_duration(self) -> int:
-        return self._period_duration
+        return self._period_duration - 1
 
     def consume(self) -> float:
         """Consumes one token and returns the time to wait before using it."""
