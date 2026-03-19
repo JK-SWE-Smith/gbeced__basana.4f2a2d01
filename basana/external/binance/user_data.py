@@ -51,14 +51,15 @@ class OrderUpdate:
         return helpers.side_to_order_operation(self.json["S"])
 
     @property
-    def type(self) -> str:
+    @property
+    def type(self) ->str:
         """
         The type of order.
 
         Check **Order types** in
         https://developers.binance.com/docs/binance-spot-api-docs/enums#order-types-ordertypes-type.
         """
-        return self.json["o"]
+        return str(self.json["o"])
 
     @property
     def time_in_force(self) -> Optional[str]:
