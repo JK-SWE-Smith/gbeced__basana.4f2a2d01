@@ -67,20 +67,24 @@ def to_bitstamp_currency_pair(currency_pair: str):
 
 
 class CSVWriter:
+
     def __init__(self, output_file: Optional[str]):
-        self._header_written = False
-        self._output_file = open(output_file, "w") if output_file else sys.stdout
+        """TODO: Implement this function"""
+        self._output_file = output_file
+        self._first_write = True
+        if output_file is None:
+            self._file = sys.stdout
+        else:
+            self._file = open(output_file, "w")
 
     def write_ohlc(self, ohlc: OHLC):
-        if not self._header_written:
-            print("datetime,open,high,low,close,volume", file=self._output_file)
-            self._header_written = True
-
-        dt_col = datetime.datetime.fromtimestamp(ohlc.open_timestamp, tz=datetime.timezone.utc)
-        print(",".join([
-            str(dt_col.replace(tzinfo=None)),
-            ohlc.open, ohlc.high, ohlc.low, ohlc.close, ohlc.volume
-        ]), file=self._output_file)
+        """TODO: Implement this function"""
+        if self._first_write:
+            self._file.write("timestamp,open,high,low,close,volume\n")
+            self._first_write = False
+        self._file.write(
+            f"{ohlc.open_timestamp},{ohlc.open},{ohlc.high},{ohlc.low},{ohlc.close},{ohlc.volume}\n"
+        )
 
 
 async def main(params: Optional[List[str]] = None, config_overrides: dict = {}):

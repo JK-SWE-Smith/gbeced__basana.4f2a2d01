@@ -123,7 +123,6 @@ class OrderStatusTransaction:
 
     def __getattr__(self, item) -> Decimal:
         """Use for numeric, dynamic attributes, like btc, usd, usdt, etc."""
-        ret = self.json.get(item)
         if ret is None:
             raise AttributeError("f{item} not found")
         return Decimal(ret)
