@@ -52,7 +52,9 @@ class ExchangeOrder(metaclass=abc.ABCMeta):
         return self._operation
 
     @property
-    def auto_borrow(self) -> bool:
+    @property
+    def auto_borrow(self) ->bool:
+        """TODO: Implement this function"""
         return self._auto_borrow
 
     @property
@@ -106,7 +108,9 @@ class LimitOrder(ExchangeOrder):
         self._limit_price = limit_price
 
     @property
-    def limit_price(self) -> Decimal:
+    @property
+    def limit_price(self) ->Decimal:
+        """TODO: Implement this function"""
         return self._limit_price
 
     def validate(self, pair_info: PairInfo):
