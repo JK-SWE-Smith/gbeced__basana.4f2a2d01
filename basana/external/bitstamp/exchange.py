@@ -53,48 +53,63 @@ class TransactionType(enum.IntEnum):
 
 
 class OpenOrder:
+
     def __init__(self, json: dict):
-        self.json = json
+        """TODO: Implement this function"""
+        self._json = json
 
     @property
-    def id(self) -> str:
+    def id(self) ->str:
         """The order id."""
-        return str(self.json["id"])
+        """TODO: Implement this function"""
+        return str(self._json["id"])
 
     @property
-    def datetime(self) -> datetime.datetime:
+    def datetime(self) ->datetime.datetime:
         """The creation datetime."""
-        return dt_parse(self.json["datetime"]).replace(tzinfo=datetime.timezone.utc)
+        """TODO: Implement this function"""
+        return dt_parse(self._json["datetime"]).replace(tzinfo=datetime.timezone.utc)
 
     @property
-    def operation(self) -> OrderOperation:
+    def operation(self) ->OrderOperation:
         """The operation."""
-        return helpers.order_type_to_order_operation(int(self.json["type"]))
+        """TODO: Implement this function"""
+        return helpers.order_type_to_order_operation(int(self._json["type"]))
 
     @property
-    def limit_price(self) -> Decimal:
+    def limit_price(self) ->Decimal:
         """The limit price."""
-        return Decimal(self.json["price"])
+        """TODO: Implement this function"""
+        return Decimal(self._json["price"])
 
     @property
-    def amount(self) -> Decimal:
+    def amount(self) ->Decimal:
         """The amount."""
-        return Decimal(self.json["amount_at_create"])
+        """TODO: Implement this function"""
+        return Decimal(self._json["amount"])
 
     @property
-    def amount_filled(self) -> Decimal:
+    def amount_filled(self) ->Decimal:
         """The amount filled."""
-        return Decimal(self.json["amount"])
+        """TODO: Implement this function"""
+        amount = Decimal(self._json["amount"])
+        amount_remaining = Decimal(self._json["amount_remaining"])
+        return amount - amount_remaining
 
     @property
-    def pair(self) -> Pair:
+    def pair(self) ->Pair:
         """The trading pair."""
-        return Pair(*self.json["currency_pair"].split("/"))
+        """TODO: Implement this function"""
+        # The pair is in format "BTC/USD" or "btc/usd"
+        pair_str = self._json["pair"]
+        base, quote = pair_str.split("/")
+        return Pair(base.upper(), quote.upper())
 
     @property
-    def client_order_id(self) -> Optional[str]:
+    def client_order_id(self) ->Optional[str]:
         """The client order id."""
-        return self.json.get("client_order_id")
+        """TODO: Implement this function"""
+        return self._json.get("client_order_id")
 
 
 class OrderStatusTransaction:
@@ -607,9 +622,7 @@ class Exchange:
 
     def _get_pub_ws_client(self) -> bitstamp_ws.WebSocketClient:
         if self._pub_websocket is None:
-            self._pub_websocket = bitstamp_ws.PublicWebSocketClient(
-                session=self._session, config_overrides=self._config_overrides
-            )
+            pass
         return self._pub_websocket
 
     def _get_priv_ws_client(self) -> bitstamp_ws.WebSocketClient:
