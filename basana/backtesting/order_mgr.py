@@ -165,14 +165,7 @@ class OrderManager:
         hold_updates = {}
         order_holds = self._holds_by_order.get(order.id, ValueMap())
         if order_holds:
-            if order.is_open:
-                hold_updates = {
-                    symbol: max(amount, -order_holds.get(symbol, Decimal(0)))
-                    for symbol, amount in balance_updates.items()
-                    if amount < Decimal(0) and symbol in order_holds
-                }
-            else:
-                hold_updates = {symbol: -amount for symbol, amount in order_holds.items()}
+            pass
 
         # Update holds and balances.
         if balance_updates or hold_updates:
