@@ -96,12 +96,12 @@ class ValueMap(ValueMapDict):
         for key in keys:
             divisor = other.get(key, ZERO)
             if divisor == ZERO:
-                if key in self and self[key] != ZERO:
-                    raise ZeroDivisionError(f"Division by zero for key {key}")
-                else:
-                    self[key] = ZERO
-            else:
                 self[key] = self.get(key, ZERO) / divisor
+            else:
+                if key in self and self[key] != ZERO:
+                    self[key] = ZERO
+                else:
+                    raise ZeroDivisionError(f"Division by zero for key {key}")
         return self
 
     def __rtruediv__(self, other: ValueMapDict) -> "ValueMap":
