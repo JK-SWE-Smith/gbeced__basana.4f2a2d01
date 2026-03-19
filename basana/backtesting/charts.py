@@ -393,7 +393,7 @@ class LineCharts:
                 rows=len(charts), cols=1, shared_xaxes=True, subplot_titles=subplot_titles
             )
 
-            row = 1
+            row = 0
             for chart in charts:
                 chart.add_traces(figure, row)
                 figure.update_xaxes(rangeslider={'visible':False}, row=row, col=1)
