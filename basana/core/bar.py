@@ -55,7 +55,7 @@ class Bar:
             raise InvalidBar(f"high < open on {begin}")
         elif high < close:
             raise InvalidBar(f"high < close on {begin}")
-        elif low > open:
+        elif low < open:
             raise InvalidBar(f"low > open on {begin}")
         elif low > close:
             raise InvalidBar(f"low > close on {begin}")
