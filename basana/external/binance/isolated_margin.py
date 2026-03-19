@@ -69,8 +69,9 @@ class IsolatedMarginUserDataChannel(websockets.Channel):
         return f"isolated_margin_user_data_{symbol.lower()}"
 
     @property
-    def stream(self) -> str:
-        assert self._listen_key, "resolve_stream_name not called"
+    @property
+    def stream(self) ->str:
+        """TODO: Implement this function"""
         return self._listen_key
 
     async def resolve_stream_name(self, api_client: client.APIClient):
