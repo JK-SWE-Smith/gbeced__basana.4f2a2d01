@@ -44,13 +44,6 @@ class BarSource(csv.EventSource):
             sort: bool = False, tzinfo: datetime.tzinfo = datetime.timezone.utc,
             dict_reader_kwargs: dict = {}
     ):
-        # TODO: Deprecate at v2.
-        if isinstance(period, BarPeriod):
-            period = {
-                BarPeriod.MINUTE: "1m",
-                BarPeriod.HOUR: "1h",
-                BarPeriod.DAY: "1d",
-            }[period]
         # The datetime in the files are the beginning of the period but we need to generate the event at the period's
         # end.
         timedelta = period_to_timedelta.get(period)
