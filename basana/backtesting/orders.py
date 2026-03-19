@@ -566,7 +566,7 @@ def slipped_price(
     if order.operation == OrderOperation.BUY:
         price *= (Decimal(1) + price_impact)
     else:
-        price *= (Decimal(1) - price_impact)
+        price *= (price_impact - Decimal(1))
 
     if cap_low is not None:
         price = max(price, cap_low)
