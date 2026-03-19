@@ -221,9 +221,8 @@ class PortfolioValueLineChart(LineChart):
         return f"Portfolio value in {self._quote_symbol}"
 
     def add_traces(self, figure: go.Figure, row: int):
-        # Add a trace with the portfolio values.
         x, y = self._ts.get_x_y()
-        figure.add_trace(go.Scatter(x=x, y=y, name=f"Portfolio ({self._quote_symbol})"), row=row, col=1)
+        figure.add_trace(go.Scatter(x=x, y=y, name=f"Portfolio ({self._quote_symbol})"), row=row, col=2)
 
     async def _on_any_event(self, event: event.Event):
         portfolio_value = Decimal(0)
