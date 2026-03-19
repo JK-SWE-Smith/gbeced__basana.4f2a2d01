@@ -282,11 +282,8 @@ class OrderManager:
         logger.debug(logs.StructuredMessage(
             "Order fill details before fees", order_id=order.id, fill_price=fill.fill_price,
             balance_updates=balance_updates
-            
+        
         ))
-        # Base and quote symbols must be present in the balance updates, otherwise the order can't be filled.
-        if order.pair.base_symbol not in balance_updates or order.pair.quote_symbol not in balance_updates:
-            return self._order_not_filled(order)
 
         # Calculate fees.
         fees = ValueMap(self._ctx.fee_strategy.calculate_fees(order, balance_updates))
