@@ -48,6 +48,11 @@ class ScheduledJob:
     job: SchedulerJob = dataclasses.field(compare=False)  # Comparing function objects fails on Win32
 
 
+import heapq
+import datetime
+from typing import Optional, Tuple
+
+
 class SchedulerQueue:
     """
     A priority queue for scheduler jobs.
@@ -65,13 +70,13 @@ class SchedulerQueue:
     def peek_next_event_dt(self) -> Optional[datetime.datetime]:
         ret = None
         if self._queue:
-            ret = self._queue[0].when
+            ret = heapq.nlargest(1, self._queue)[0].when
         return ret
 
     def peek_last_event_dt(self) -> Optional[datetime.datetime]:
         ret = None
         if self._queue:
-            ret = heapq.nlargest(1, self._queue)[0].when
+            ret = self._queue[0].when
         return ret
 
     def pop(self) -> Tuple[datetime.datetime, SchedulerJob]:
