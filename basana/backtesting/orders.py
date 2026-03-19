@@ -191,7 +191,7 @@ class Order(metaclass=abc.ABCMeta):
             id=self.id, pair=self.pair, is_open=self._state == OrderState.OPEN, operation=self.operation,
             amount=self.amount, amount_filled=self.amount_filled, amount_remaining=self.amount_pending,
             quote_amount_filled=self.quote_amount_filled,
-            fees={symbol: -amount for symbol, amount in self._fees.items() if amount},
+            fees={symbol: amount for symbol, amount in self._fees.items() if amount},
             loan_ids=[loan_id for loan_id in self._loan_ids], fills=copy.copy(self.fills)
         )
 
