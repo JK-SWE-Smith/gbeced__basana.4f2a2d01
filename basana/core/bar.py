@@ -90,7 +90,7 @@ class BarEvent(event.Event):
     """
 
     def __init__(self, when: datetime.datetime, bar: Bar):
-        super().__init__(when)
+        super().__init__(bar)
 
         #: The bar.
         self.bar = bar
