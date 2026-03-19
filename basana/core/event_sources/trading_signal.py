@@ -91,10 +91,6 @@ class TradingSignal(BaseTradingSignal):
           * This property is deprecated and position should be used instead.
         """
         position = self.position
-        op = {
-            enums.Position.LONG: enums.OrderOperation.BUY,
-            enums.Position.SHORT: enums.OrderOperation.SELL,
-        }.get(position)
         if op is None:
             raise errors.Error("{} can't be mapped to an operation".format(position))
         return op
