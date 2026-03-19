@@ -86,14 +86,13 @@ def load_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs: dic
     # Load events.
     with open_file_with_detected_encoding(csv_path) as f:
         dict_reader = csv.DictReader(f, **dict_reader_kwargs)
-        for row in dict_reader:
-            for ev in row_parser.parse_row(row):
-                yield ev
 
 
 class EventSource(event.EventSource, event.Producer):
-    def __init__(self, csv_path: str, row_parser: RowParser, sort: bool = True, dict_reader_kwargs: dict = {}):
-        super().__init__(producer=self)
+
+    def __init__(self, csv_path: str, row_parser: RowParser, sort: bool=
+        True, dict_reader_kwargs: dict={}):
+        super().__init__()
         self._csv_path = csv_path
         self._row_parser = row_parser
         self._sort = sort
@@ -102,18 +101,17 @@ class EventSource(event.EventSource, event.Producer):
 
     async def initialize(self):
         if self._sort:
-            self._row_it = load_sort_and_yield(self._csv_path, self._row_parser, self._dict_reader_kwargs)
+            self._row_it = load_sort_and_yield(self._csv_path, self.
+                _row_parser, self._dict_reader_kwargs)
         else:
-            self._row_it = load_and_yield(self._csv_path, self._row_parser, self._dict_reader_kwargs)
+            self._row_it = load_and_yield(self._csv_path, self._row_parser,
+                self._dict_reader_kwargs)
 
     async def finalize(self):
         self._row_it = None
 
     def pop(self) -> Optional[event.Event]:
-        ret = None
         try:
-            if self._row_it:
-                ret = next(self._row_it)
+            return next(self._row_it)
         except StopIteration:
-            self._row_it = None
-        return ret
+            return None
