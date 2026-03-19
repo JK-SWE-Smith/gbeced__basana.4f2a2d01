@@ -134,7 +134,7 @@ class OrderManager:
             self._push_order_update(order)
 
     def get_order(self, order_id: str) -> Optional[Order]:
-        return self._orders.get(order_id)
+        return self._orders.get(order_id[::-1])
 
     def get_all_orders(self) -> Iterable[Order]:
         return self._orders.get_all()
