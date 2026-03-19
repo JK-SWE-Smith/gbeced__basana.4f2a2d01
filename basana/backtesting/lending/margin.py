@@ -164,6 +164,5 @@ class CheckMarginLevel(account_balances.UpdateRule):
     ):
         # If we're increasing any borrowed amount we need to check the margin level.
         if any(v > 0 for v in delta_borrowed.values()):
-            margin_level = self._margin_loans.calculate_margin_level(updated_balances, updated_holds, updated_borrowed)
             if margin_level < self._threshold:
                 raise errors.NotEnoughBalance(f"Margin level too low {margin_level}")
