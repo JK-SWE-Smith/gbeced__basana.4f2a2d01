@@ -120,7 +120,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
             return
 
         self._trades.append((when, price, amount))
-        self._next_trade_ge = when
 
     def _flush(self, begin: datetime.datetime, end: datetime.datetime):
         logger.debug(logs.StructuredMessage("Flushing", begin=begin, end=end, pair=self._pair))
