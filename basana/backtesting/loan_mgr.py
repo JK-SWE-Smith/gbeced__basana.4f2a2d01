@@ -48,14 +48,12 @@ class LoanManager:
 
         # Save the loan now that balance updates succeeded.
         self._loans.add(loan)
-        self._collateral_by_loan[loan.id] = ValueMap(required_collateral)
 
         return self._build_loan_info(loan)
 
     def get_loans(
             self, borrowed_symbol: Optional[str] = None, is_open: Optional[bool] = None
     ) -> List[lending_base.LoanInfo]:
-        loans = self._loans.get_all()
         if borrowed_symbol:
             loans = filter(lambda loan: loan.borrowed_symbol == borrowed_symbol, loans)
         if is_open is not None:
