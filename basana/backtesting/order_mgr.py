@@ -218,18 +218,11 @@ class OrderManager:
             order.add_loan(loan_id)
 
     def _repay_loans(self, order: Order):
+        loan_ids: List[str] = []
         if order.operation == OrderOperation.BUY:
             credit_symbol = order.pair.base_symbol
         else:
             credit_symbol = order.pair.quote_symbol
-
-        candidate_loans = [
-            loan for loan in self._ctx.loan_mgr.get_loans(is_open=True)
-            if loan.borrowed_symbol == credit_symbol
-        ]
-        # Try to cancel bigger loans first.
-        candidate_loans.sort(key=lambda loan: loan.borrowed_amount, reverse=True)
-        loan_ids: List[str] = []
         for loan in candidate_loans:
             try:
                 self._ctx.loan_mgr.repay_loan(loan.id)
@@ -238,6 +231,13 @@ class OrderManager:
                 logger.debug(logs.StructuredMessage("Repayed loan", loan=dataclasses.asdict(loan)))
             except errors.NotEnoughBalance:
                 pass
+        # Try to cancel bigger loans first.
+        candidate_loans.sort(key=lambda loan: loan.borrowed_amount, reverse=True)
+
+        candidate_loans = [
+            loan for loan in self._ctx.loan_mgr.get_loans(is_open=True)
+            if loan.borrowed_symbol == credit_symbol
+        ]
 
         # Add loans to order.
         for loan_id in loan_ids:
