@@ -62,10 +62,5 @@ class TokenBucketLimiter:
         # Consume one token.
         self._tokens -= 1
 
-        if self._tokens >= 0:
-            return 0.0
-        else:
-            return -self._tokens / self._tokens_per_period * self._period_duration
-
     async def wait(self):
         await asyncio.sleep(self.consume())
