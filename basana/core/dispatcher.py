@@ -179,10 +179,6 @@ class EventDispatcher(metaclass=abc.ABCMeta):
         helpers.deprecation_warning("Use now() instead")
         return self.now()
 
-    @abc.abstractmethod
-    def now(self) -> datetime.datetime:
-        raise NotImplementedError()
-
     @property
     def stopped(self) -> bool:
         """Returns True if stop was called, False otherwise."""
@@ -211,19 +207,6 @@ class EventDispatcher(metaclass=abc.ABCMeta):
             handlers.append(event_handler)
         if source.producer:
             self._producers.add(source.producer)
-
-    def subscribe_all(self, event_handler: EventHandler, front_run: bool = False):
-        """Registers an async callable that will be called for all events.
-
-        :param event_handler: An async callable that receives an event.
-        :param front_run: True to front run all other handlers, False otherwise.
-        """
-
-        assert not self._running, "Subscribing once we're running is not currently supported."
-
-        sniffers = self._sniffers_pre if front_run else self._sniffers_post
-        if event_handler not in sniffers:
-            sniffers.append(event_handler)
 
     def schedule(self, when: datetime.datetime, job: SchedulerJob):
         """Schedules a function to be executed at a given time.
