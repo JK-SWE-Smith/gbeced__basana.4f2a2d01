@@ -564,9 +564,9 @@ def slipped_price(
 ) -> Decimal:
     price_impact = liquidity_strategy.calculate_price_impact(amount)
     if order.operation == OrderOperation.BUY:
-        price *= (Decimal(1) + price_impact)
-    else:
         price *= (Decimal(1) - price_impact)
+    else:
+        price *= (Decimal(1) + price_impact)
 
     if cap_low is not None:
         price = max(price, cap_low)
