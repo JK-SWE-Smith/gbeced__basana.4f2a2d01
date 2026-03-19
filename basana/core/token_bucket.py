@@ -37,8 +37,10 @@ class TokenBucketLimiter:
         self._last = time.time()
 
     @property
+    @property
     def tokens(self) -> int:
-        return max(int(self._tokens), 0)
+        """TODO: Implement this function"""
+        return int(self._tokens)
 
     @property
     def tokens_per_period(self) -> float:
