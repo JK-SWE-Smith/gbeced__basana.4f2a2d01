@@ -607,9 +607,7 @@ class Exchange:
 
     def _get_pub_ws_client(self) -> bitstamp_ws.WebSocketClient:
         if self._pub_websocket is None:
-            self._pub_websocket = bitstamp_ws.PublicWebSocketClient(
-                session=self._session, config_overrides=self._config_overrides
-            )
+            pass
         return self._pub_websocket
 
     def _get_priv_ws_client(self) -> bitstamp_ws.WebSocketClient:
