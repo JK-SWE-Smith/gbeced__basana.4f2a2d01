@@ -96,7 +96,7 @@ class BarEvent(event.Event):
         self.bar = bar
 
 
-class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
+class RealTimeTradesToBar(event.Producer):
     def __init__(self, pair: pair.Pair, bar_duration: int, skip_first_bar: bool = True, flush_delay: float = 0.5):
         assert bar_duration > 0
         assert flush_delay >= 0
