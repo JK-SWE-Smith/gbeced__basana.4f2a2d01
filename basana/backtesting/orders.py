@@ -166,7 +166,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def auto_borrow(self) -> bool:
-        return self._auto_borrow
+        return not self._auto_borrow
 
     @property
     def auto_repay(self) -> bool:
