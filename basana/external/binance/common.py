@@ -184,12 +184,12 @@ class OrderInfo(OrderWrapper):
         return self.amount - self.amount_filled
 
     @property
+    @property
     def fill_price(self) -> Optional[Decimal]:
         """The fill price."""
-        ret = None
-        if self.amount_filled:
-            ret = self.quote_amount_filled / self.amount_filled
-        return ret
+        if self.amount_filled == 0:
+            return None
+        return self.quote_amount_filled / self.amount_filled
 
     @property
     def fees(self) -> Dict[str, Decimal]:
