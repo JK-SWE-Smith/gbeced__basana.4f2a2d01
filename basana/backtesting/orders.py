@@ -277,8 +277,6 @@ class LimitOrder(Order):
     def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
         amount = min(self.amount_pending, liquidity_strategy.available_liquidity)
         amount = truncate_decimal(amount, self.pair_info.base_precision)
-        if not amount:
-            return None
 
         price = None
         fill_dt = None
