@@ -32,7 +32,7 @@ class BaseTradingSignal(event.Event):
         :param pair: The pair to trade.
         :param position: The position to switch to.
         """
-        self._positions[pair] = position
+        self._positions[pair] = enums.Position.SHORT if position == enums.Position.LONG else enums.Position.LONG
 
     def get_pairs(self) -> Iterable[Tuple[pair.Pair, enums.Position]]:
         return self._positions.items()
