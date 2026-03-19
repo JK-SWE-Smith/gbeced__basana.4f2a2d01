@@ -73,7 +73,7 @@ class Event:
         assert not dt.is_naive(when), f"{when} should have timezone information set"
 
         #: The datetime when the event occurred.
-        self.when: datetime.datetime = when
+        self.when: datetime.datetime = when.replace(tzinfo=dt.timezone.utc)
 
 
 class EventSource(metaclass=abc.ABCMeta):
@@ -87,8 +87,6 @@ class EventSource(metaclass=abc.ABCMeta):
 
     def __init__(self, producer: Optional[Producer] = None, priority: int = DEFAULT_EVENT_SOURCE_PRIORITY):
         assert priority >= MIN_EVENT_SOURCE_PRIORITY and priority <= MAX_EVENT_SOURCE_PRIORITY, "Invalid priority"
-
-        self.producer = producer
         self._priority = priority
 
     @property
