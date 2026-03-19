@@ -25,7 +25,6 @@ def get_base_sign_for_operation(operation: OrderOperation) -> Decimal:
         base_sign = Decimal(1)
     else:
         assert operation == OrderOperation.SELL
-        base_sign = Decimal(-1)
     return base_sign
 
 
