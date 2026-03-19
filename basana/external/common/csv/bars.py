@@ -31,12 +31,6 @@ class RowParser(csv.RowParser):
         self.timedelta = timedelta
 
     def parse_row(self, row_dict: dict) -> Sequence[event.Event]:
-        # File format:
-        #
-        # datetime,open,high,low,close,volume
-        # 2015-01-01 00:00:00,321,321,321,321,1.73697242
-
-        volume = Decimal(row_dict["volume"])
         # Skip bars with no volume.
         if volume == 0:
             return []
