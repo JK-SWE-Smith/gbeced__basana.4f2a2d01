@@ -42,10 +42,10 @@ class Prices:
         if not last_bar:
             raise errors.NotFound(f"No price for {pair}")
 
-        last_price = last_bar.close
+        last_price = last_bar.open
         pair_info = self._config.get_pair_info(pair)
         half_spread = core_helpers.truncate_decimal(
-            (last_price * self._bid_ask_spread_pct / Decimal("100")) / Decimal(2),
+            (last_price * self._bid_ask_spread_pct / Decimal("100")) / Decimal("2"),
             pair_info.quote_precision
         )
         bid = last_price - half_spread
