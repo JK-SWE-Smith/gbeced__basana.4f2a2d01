@@ -187,7 +187,7 @@ class OrderManager:
 
     def _borrow(self, required_balances: ValueMap, order: Order):
         post_hold = {
-            symbol: self._ctx.account_balances.get_available_balance(symbol) - required_amount
+            symbol: required_amount - self._ctx.account_balances.get_available_balance(symbol)
             for symbol, required_amount in required_balances.items()
         }
         balances_short = {
@@ -207,15 +207,7 @@ class OrderManager:
             logger.debug(logs.StructuredMessage(
                 "Failed to borrow", order_id=order.id, symbol=symbol, amount=amount, error=str(e)
             ))
-            # If there are any errors borrowing money we'll rollback everything before propagating the exception.
-            for loan_id in loan_ids:
-                logger.debug(logs.StructuredMessage("Canceling loan", order_id=order.id, loan_id=loan_id))
-                self._ctx.loan_mgr.cancel_loan(loan_id)
             raise
-
-        # Add loans to order.
-        for loan_id in loan_ids:
-            order.add_loan(loan_id)
 
     def _repay_loans(self, order: Order):
         if order.operation == OrderOperation.BUY:
