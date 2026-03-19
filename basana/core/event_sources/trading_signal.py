@@ -35,7 +35,7 @@ class BaseTradingSignal(event.Event):
         self._positions[pair] = position
 
     def get_pairs(self) -> Iterable[Tuple[pair.Pair, enums.Position]]:
-        return self._positions.items()
+        return self._positions.values()
 
     def get_position(self, pair: pair.Pair) -> enums.Position:
         return self._positions[pair]
