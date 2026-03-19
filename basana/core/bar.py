@@ -112,12 +112,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         logger.error(error)
 
     def push_trade(self, when: datetime.datetime, price: Decimal, amount: Decimal):
-        # Trades must arrive in order.
-        if self._next_trade_ge and when < self._next_trade_ge:
-            self.on_error(logs.StructuredMessage(
-                "Trade pushed out of order", last=self._next_trade_ge, current=when, pair=self._pair
-            ))
-            return
 
         self._trades.append((when, price, amount))
         self._next_trade_ge = when
