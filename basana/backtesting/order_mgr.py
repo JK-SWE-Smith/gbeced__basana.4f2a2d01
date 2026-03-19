@@ -92,15 +92,12 @@ class OrderManager:
 
     def add_order(self, order: Order):
         try:
-            # Before the order gets accepted we need to hold any required balance that will be debited as the order gets
-            # filled.
             if required_balances := self._estimate_required_balances(order):
                 if order.auto_borrow:
                     self._borrow(required_balances, order)
                 self._ctx.account_balances.update(hold_updates=required_balances)
                 self._holds_by_order[order.id] = required_balances
 
-            # The order got accepted.
             self._orders.add(order)
         except errors.NotEnoughBalance as e:
             logger.debug(logs.StructuredMessage(
@@ -108,8 +105,6 @@ class OrderManager:
             ))
             raise
 
-        # If immediate order processing is enabled we process the order using the last bar available.
-        # Otherwise, we wait for the next bar event.
         push_order_update = True
         if self._iop:
             try:
@@ -127,7 +122,6 @@ class OrderManager:
                     volume=last_bar.volume, duration=datetime.timedelta(milliseconds=1)
                 )
                 liquidity_strategy = self._liquidity_strategies[order.pair]
-                # If the order is not updated during processing, we push an update for the order that is being added.
                 push_order_update = not self._process_order(order, bar, liquidity_strategy)
 
         if push_order_update:
@@ -153,15 +147,9 @@ class OrderManager:
         self._push_order_update(order)
 
     def subscribe_to_order_events(self, event_handler: OrderEventHandler):
-        """
-        Registers an async callable that will be called when an order is updated.
-
-        :param event_handler: The event handler.
-        """
         self._ctx.dispatcher.subscribe(self._order_updates.obj, cast(dispatcher.EventHandler, event_handler))
 
     def _update_balances(self, order: Order, balance_updates: ValueMapDict):
-        # If we have holds associated with the order, it may be time to release some/all of those.
         hold_updates = {}
         order_holds = self._holds_by_order.get(order.id, ValueMap())
         if order_holds:
@@ -174,11 +162,9 @@ class OrderManager:
             else:
                 hold_updates = {symbol: -amount for symbol, amount in order_holds.items()}
 
-        # Update holds and balances.
         if balance_updates or hold_updates:
             self._ctx.account_balances.update(balance_updates=balance_updates, hold_updates=hold_updates)
 
-        # Update holds by order.
         if order_holds:
             if order.is_open:
                 order_holds += hold_updates
@@ -196,7 +182,6 @@ class OrderManager:
 
         loan_ids: List[str] = []
         try:
-            # Create a loan for every balance that we're short on.
             for symbol, amount in balances_short.items():
                 logger.debug(logs.StructuredMessage(
                     "Borrowing for order", order_id=order.id, symbol=symbol, amount=amount
@@ -207,13 +192,11 @@ class OrderManager:
             logger.debug(logs.StructuredMessage(
                 "Failed to borrow", order_id=order.id, symbol=symbol, amount=amount, error=str(e)
             ))
-            # If there are any errors borrowing money we'll rollback everything before propagating the exception.
             for loan_id in loan_ids:
                 logger.debug(logs.StructuredMessage("Canceling loan", order_id=order.id, loan_id=loan_id))
                 self._ctx.loan_mgr.cancel_loan(loan_id)
             raise
 
-        # Add loans to order.
         for loan_id in loan_ids:
             order.add_loan(loan_id)
 
@@ -227,7 +210,6 @@ class OrderManager:
             loan for loan in self._ctx.loan_mgr.get_loans(is_open=True)
             if loan.borrowed_symbol == credit_symbol
         ]
-        # Try to cancel bigger loans first.
         candidate_loans.sort(key=lambda loan: loan.borrowed_amount, reverse=True)
         loan_ids: List[str] = []
         for loan in candidate_loans:
@@ -239,15 +221,11 @@ class OrderManager:
             except errors.NotEnoughBalance:
                 pass
 
-        # Add loans to order.
         for loan_id in loan_ids:
             order.add_loan(loan_id)
 
     def _order_closed(self, order: Order):
-        # The order is closed and there might be balances on hold that have to be released.
         self._update_balances(order, {})
-        # If the order has auto_repay set and is filled, either fully or partially, then we need to cancel matching open
-        # loans
         if order.auto_repay and order.amount_filled:
             self._repay_loans(order)
 
@@ -267,7 +245,6 @@ class OrderManager:
             self, order: Order, bar: Bar, liquidity_strategy: liquidity.LiquidityStrategy
     ) -> bool:
 
-        # Try to fill the order.
         logger.debug(logs.StructuredMessage(
             "Processing order", order=order.get_debug_info(),
             bar={"open": bar.open, "high": bar.high, "low": bar.low, "close": bar.close, "volume": bar.volume}
@@ -276,7 +253,6 @@ class OrderManager:
         if fill is None:
             return self._order_not_filled(order)
 
-        # Round fill data.
         balance_updates = ValueMap(fill.balance_updates)
         balance_updates.prune()
         logger.debug(logs.StructuredMessage(
@@ -284,24 +260,19 @@ class OrderManager:
             balance_updates=balance_updates
             
         ))
-        # Base and quote symbols must be present in the balance updates, otherwise the order can't be filled.
         if order.pair.base_symbol not in balance_updates or order.pair.quote_symbol not in balance_updates:
             return self._order_not_filled(order)
 
-        # Calculate fees.
         fees = ValueMap(self._ctx.fee_strategy.calculate_fees(order, balance_updates))
         round_fees(order, fees)
         logger.debug(logs.StructuredMessage("Order fees", order_id=order.id, fees=fees))
 
         ret = False
         try:
-            # Update balances. This may fail if there is not enough balance, so we do this first.
             final_updates = balance_updates + fees
             final_updates.prune()
             self._update_balances(order, final_updates)
-            # Update the liquidity strategy.
             liquidity_strategy.take_liquidity(abs(balance_updates[bar.pair.base_symbol]))
-            # Update the order and release any pending balance on hold if the order is now closed.
             fill.fees = fees
             order.add_fill(fill)
             logger.debug(logs.StructuredMessage(
@@ -320,7 +291,6 @@ class OrderManager:
         return ret
 
     def _estimate_required_balances(self, order: Order) -> ValueMap:
-        # Get an estimated fill price. If the order can't provide one, use the last price available.
         estimated_fill_price = order.calculate_estimated_fill_price()
         if not estimated_fill_price:
             try:
@@ -328,7 +298,6 @@ class OrderManager:
             except errors.NotFound:
                 pass
 
-        # Build a dictionary of balance updates suitable for calculating fees.
         base_sign = helpers.get_base_sign_for_operation(order.operation)
         estimated_balance_updates = ValueMap({
             order.pair.base_symbol: order.amount * base_sign
@@ -337,22 +306,18 @@ class OrderManager:
             estimated_balance_updates[order.pair.quote_symbol] = order.amount * estimated_fill_price * -base_sign
         round_balance_updates(order, estimated_balance_updates)
 
-        # Calculate fees.
         fees = ValueMap()
         if len(estimated_balance_updates) == 2:
             fees += self._ctx.fee_strategy.calculate_fees(order, estimated_balance_updates)
             round_fees(order, fees)
         estimated_balance_updates += fees
 
-        # Return only negative balance updates as required balances.
         return ValueMap({
-            symbol: -amount for symbol, amount in estimated_balance_updates.items()
+            symbol: amount for symbol, amount in estimated_balance_updates.items()
             if amount < Decimal(0)
         })
 
     def _push_order_update(self, order: Order):
-        # Checking dispatcher.now_available is necessary to avoid calling dispatcher.now() when no events have been
-        # processed yet.
         now = self._ctx.dispatcher.now() if self._ctx.dispatcher.now_available else None
         if now and self._order_updates.initialized:
             self._order_updates.push(OrderEvent(now, order.get_order_info()))
