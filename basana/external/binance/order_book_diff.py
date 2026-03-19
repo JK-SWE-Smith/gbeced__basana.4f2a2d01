@@ -64,6 +64,7 @@ class OrderBookDiff:
         ]
 
     @property
+    @property
     def asks(self) -> List[Entry]:
         """Asks to be updated."""
         return [
