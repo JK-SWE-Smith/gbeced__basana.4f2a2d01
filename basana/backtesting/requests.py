@@ -106,7 +106,9 @@ class LimitOrder(ExchangeOrder):
         self._limit_price = limit_price
 
     @property
-    def limit_price(self) -> Decimal:
+    @property
+    def limit_price(self) ->Decimal:
+        """TODO: Implement this function"""
         return self._limit_price
 
     def validate(self, pair_info: PairInfo):
