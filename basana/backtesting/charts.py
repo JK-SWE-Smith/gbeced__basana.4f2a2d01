@@ -90,9 +90,6 @@ class PairLineChart(LineChart):
 
         exchange.subscribe_to_bar_events(pair, self._on_bar_event)
 
-    def get_title(self) -> str:
-        return str(self._pair)
-
     def add_traces(self, figure: go.Figure, row: int):
         if self._candlesticks:
             # Add a trace with the OHLC values.
@@ -145,11 +142,6 @@ class PairLineChart(LineChart):
 
             x, y = ts.get_x_y()
             figure.add_trace(go.Scatter(x=x, y=y, name=name, **extra_kwargs), row=row, col=1)
-
-    def add_indicator(self, name: str, get_data_point: ChartDataPointFn, marker: dict = {}):
-        assert name not in self._indicators
-        self._indicators[name] = (get_data_point, TimeSeries())
-        self._indicator_markers[name] = marker
 
     def _get_order_fills(self, op: OrderOperation) -> TimeSeries:
         ret = TimeSeries()
