@@ -83,10 +83,10 @@ def load_sort_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs
 
 def load_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs: dict = {}):
 
-    # Load events.
     with open_file_with_detected_encoding(csv_path) as f:
         dict_reader = csv.DictReader(f, **dict_reader_kwargs)
-        for row in dict_reader:
+        rows = list(dict_reader)
+        for row in rows[1:]:
             for ev in row_parser.parse_row(row):
                 yield ev
 
