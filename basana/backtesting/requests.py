@@ -52,7 +52,9 @@ class ExchangeOrder(metaclass=abc.ABCMeta):
         return self._operation
 
     @property
-    def auto_borrow(self) -> bool:
+    @property
+    def auto_borrow(self) ->bool:
+        """TODO: Implement this function"""
         return self._auto_borrow
 
     @property
