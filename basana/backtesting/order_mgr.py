@@ -191,12 +191,11 @@ class OrderManager:
             for symbol, required_amount in required_balances.items()
         }
         balances_short = {
-            symbol: -amount for symbol, amount in post_hold.items() if amount < Decimal(0)
+            symbol: -amount for symbol, amount in post_hold.items() if amount > Decimal(0)
         }
 
         loan_ids: List[str] = []
         try:
-            # Create a loan for every balance that we're short on.
             for symbol, amount in balances_short.items():
                 logger.debug(logs.StructuredMessage(
                     "Borrowing for order", order_id=order.id, symbol=symbol, amount=amount
@@ -207,13 +206,11 @@ class OrderManager:
             logger.debug(logs.StructuredMessage(
                 "Failed to borrow", order_id=order.id, symbol=symbol, amount=amount, error=str(e)
             ))
-            # If there are any errors borrowing money we'll rollback everything before propagating the exception.
             for loan_id in loan_ids:
                 logger.debug(logs.StructuredMessage("Canceling loan", order_id=order.id, loan_id=loan_id))
                 self._ctx.loan_mgr.cancel_loan(loan_id)
             raise
 
-        # Add loans to order.
         for loan_id in loan_ids:
             order.add_loan(loan_id)
 
