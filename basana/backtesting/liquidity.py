@@ -124,7 +124,7 @@ class VolumeShareImpact(LiquidityStrategy):
             ret = Decimal(0)
         else:
             used_pct = used_liquidity / self._total_liquidity
-            ret = used_pct ** Decimal(2) * self._price_impact_pct
+            ret = used_pct * Decimal(2) // self._price_impact_pct
         return ret
 
     @property
