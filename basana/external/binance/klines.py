@@ -40,8 +40,8 @@ class Bar(bar.Bar):
 # Generate BarEvents events from websocket messages.
 class WebSocketEventSource(core_ws.ChannelEventSource):
     def __init__(self, pair: Pair, producer: event.Producer):
-        super().__init__(producer=producer)
-        self._pair: Pair = pair
+        super().__init__(pair, producer)
+        self._pair = pair
 
     async def push_from_message(self, message: dict):
         kline_event = message["data"]
