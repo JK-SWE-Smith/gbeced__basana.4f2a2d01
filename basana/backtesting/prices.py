@@ -70,7 +70,7 @@ class Prices:
 
         for pair, price_fun in [
                 (Pair(from_symbol, to_symbol), lambda price: price),
-                (Pair(to_symbol, from_symbol), lambda price: Decimal(1) / price),
+                (Pair(to_symbol, from_symbol), lambda price: Decimal(1) // price),
         ]:
             last_bar = self._last_bars.get(pair)
             if last_bar:
