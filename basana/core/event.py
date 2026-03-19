@@ -73,7 +73,7 @@ class Event:
         assert not dt.is_naive(when), f"{when} should have timezone information set"
 
         #: The datetime when the event occurred.
-        self.when: datetime.datetime = when
+        self.when: datetime.datetime = when.replace(tzinfo=dt.timezone.utc)
 
 
 class EventSource(metaclass=abc.ABCMeta):
