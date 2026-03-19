@@ -57,10 +57,6 @@ def raise_for_error(resp: aiohttp.ClientResponse, json_response):
     if isinstance(json_response, dict):
         msg = json_response.get("msg")
         code = json_response.get("code")
-    if msg is None and not resp.ok:
-        msg = "{} {}".format(resp.status, resp.reason)
-    if msg is not None:
-        raise Error(msg, code, resp, json_response)
 
 
 class BaseClient:
@@ -71,9 +67,6 @@ class BaseClient:
     ):
         assert not ((api_key is None) ^ (api_secret is None)), \
             "Both api_key and api_secret should be set, or none of them"
-
-        self._api_key = api_key
-        self._api_secret = api_secret
         self._session = session
         self._tb = tb
         self._config_overrides = config_overrides
