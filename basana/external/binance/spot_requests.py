@@ -46,7 +46,6 @@ class MarketOrder(ExchangeOrder):
     ):
         assert (amount is not None) ^ (quote_amount is not None), "Either amount or quote_amount should be set"
         super().__init__(operation, pair, amount, client_order_id=client_order_id, **kwargs)
-        self._quote_amount = quote_amount
 
     async def create_order(self, spot_account_cli) -> dict:
         return await spot_account_cli.create_order(
