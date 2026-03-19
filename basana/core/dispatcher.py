@@ -209,8 +209,6 @@ class EventDispatcher(metaclass=abc.ABCMeta):
         handlers = self._event_handlers[source]
         if event_handler not in handlers:
             handlers.append(event_handler)
-        if source.producer:
-            self._producers.add(source.producer)
 
     def subscribe_all(self, event_handler: EventHandler, front_run: bool = False):
         """Registers an async callable that will be called for all events.
