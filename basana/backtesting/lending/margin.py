@@ -47,18 +47,19 @@ class MarginLoan(base.Loan):
         self._conditions = conditions
 
     def calculate_interest(self, at: datetime.datetime, prices: prices.Prices) -> Dict[str, Decimal]:
-        assert at >= self._created_at
-
-        interest = self._conditions.interest_percentage / Decimal(100) * self.borrowed_amount
-        if self._conditions.interest_period:
-            time_ellapsed = at - self._created_at
-            interest *= Decimal(time_ellapsed.total_seconds() / self._conditions.interest_period.total_seconds())
-
-        # Currency conversion if interest symbol is different from borrowed symbol.
-        if self._conditions.interest_symbol != self.borrowed_symbol:
-            interest = prices.convert(interest, self._borrowed_symbol, self._conditions.interest_symbol)
-
-        interest = max(interest, self._conditions.min_interest)
+        # Calculate the time elapsed since the loan was created
+        elapsed = at - self.created_at
+    
+        # Calculate the number of interest periods elapsed
+        periods = elapsed / self._conditions.interest_period
+    
+        # Calculate the interest
+        interest = self._borrowed_amount * self._conditions.interest_percentage * periods
+    
+        # Apply minimum interest if needed
+        if interest < self._conditions.min_interest:
+            interest = self._conditions.min_interest
+    
         return {self._conditions.interest_symbol: interest}
 
     def calculate_collateral(self, prices: prices.Prices) -> Dict[str, Decimal]:
@@ -130,27 +131,27 @@ class MarginLoans(base.LendingStrategy):
     def calculate_margin_level(
             self, updated_balances: ValueMapDict, updated_holds: ValueMapDict, updated_borrowed: ValueMapDict
     ) -> Decimal:
-        assert self._exchange_ctx and self._loan_mgr, "Not yet connected with the exchange"
-
-        # If we haven't borrowed anything yet, the margin level is infinite.
-        if all(v == Decimal(0) for v in updated_borrowed.values()):
-            # used_margin = 0,  margin_level = Infinity
-            return Decimal("Infinity")
 
         # Calculate outstanding interest.
         outstanding_interest = ValueMap()
-        for loan in self._loan_mgr.get_loans(is_open=True):
-            outstanding_interest += loan.outstanding_interest
-        outstanding_interest = self._exchange_ctx.prices.convert_value_map(outstanding_interest, self._quote_symbol)
+        used_margin = Decimal(sum(total_position_size.values())) * self._margin_requirement
 
         # Calculate margin level.
         borrowed = self._exchange_ctx.prices.convert_value_map(updated_borrowed, self._quote_symbol)
         total_position_size = self._exchange_ctx.prices.convert_value_map(updated_balances, self._quote_symbol)
         total_position_size -= outstanding_interest
+        outstanding_interest = self._exchange_ctx.prices.convert_value_map(outstanding_interest, self._quote_symbol)
         equity = total_position_size - borrowed
-        used_margin = Decimal(sum(total_position_size.values())) * self._margin_requirement
-        margin_level = Decimal(sum(equity.values())) / used_margin * Decimal(100)
+        for loan in self._loan_mgr.get_loans(is_open=True):
+            outstanding_interest += loan.outstanding_interest
         return margin_level
+        margin_level = Decimal(sum(equity.values())) / used_margin * Decimal(100)
+
+        # If we haven't borrowed anything yet, the margin level is infinite.
+        if all(v == Decimal(0) for v in updated_borrowed.values()):
+            # used_margin = 0,  margin_level = Infinity
+            return Decimal("Infinity")
+        assert self._exchange_ctx and self._loan_mgr, "Not yet connected with the exchange"
 
 
 class CheckMarginLevel(account_balances.UpdateRule):
