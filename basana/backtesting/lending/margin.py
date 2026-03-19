@@ -47,18 +47,19 @@ class MarginLoan(base.Loan):
         self._conditions = conditions
 
     def calculate_interest(self, at: datetime.datetime, prices: prices.Prices) -> Dict[str, Decimal]:
-        assert at >= self._created_at
-
-        interest = self._conditions.interest_percentage / Decimal(100) * self.borrowed_amount
-        if self._conditions.interest_period:
-            time_ellapsed = at - self._created_at
-            interest *= Decimal(time_ellapsed.total_seconds() / self._conditions.interest_period.total_seconds())
-
-        # Currency conversion if interest symbol is different from borrowed symbol.
-        if self._conditions.interest_symbol != self.borrowed_symbol:
-            interest = prices.convert(interest, self._borrowed_symbol, self._conditions.interest_symbol)
-
-        interest = max(interest, self._conditions.min_interest)
+        # Calculate the time elapsed since the loan was created
+        elapsed = at - self.created_at
+    
+        # Calculate the number of interest periods elapsed
+        periods = elapsed / self._conditions.interest_period
+    
+        # Calculate the interest
+        interest = self._borrowed_amount * self._conditions.interest_percentage * periods
+    
+        # Apply minimum interest if needed
+        if interest < self._conditions.min_interest:
+            interest = self._conditions.min_interest
+    
         return {self._conditions.interest_symbol: interest}
 
     def calculate_collateral(self, prices: prices.Prices) -> Dict[str, Decimal]:
