@@ -23,37 +23,11 @@ from . import base
 
 
 class MarginAccount(metaclass=abc.ABCMeta):
-    def __init__(self, client: base.BaseClient):
-        self._client = client
 
     @property
     @abc.abstractmethod
     def is_isolated(self) -> bool:
         raise NotImplementedError()
-
-    async def create_order(
-            self, symbol: str, side: str, type: str, time_in_force: Optional[str] = None,
-            quantity: Optional[Decimal] = None, quote_order_qty: Optional[Decimal] = None,
-            price: Optional[Decimal] = None, stop_price: Optional[Decimal] = None,
-            new_client_order_id: Optional[str] = None, side_effect_type: Optional[str] = None, **kwargs: Dict[str, Any]
-    ) -> dict:
-        params: Dict[str, Any] = {
-            "symbol": symbol,
-            "side": side,
-            "isIsolated": self.is_isolated,
-            "type": type,
-        }
-        base.set_optional_params(params, (
-            ("timeInForce", time_in_force),
-            ("quantity", quantity),
-            ("quoteOrderQty", quote_order_qty),
-            ("price", price),
-            ("stopPrice", stop_price),
-            ("newClientOrderId", new_client_order_id),
-            ("sideEffectType", side_effect_type),
-        ))
-        params.update(kwargs)
-        return await self._client.make_request("POST", "/sapi/v1/margin/order", data=params, send_sig=True)
 
     async def query_order(
             self, symbol: str, order_id: Optional[int] = None, orig_client_order_id: Optional[str] = None
@@ -95,15 +69,6 @@ class MarginAccount(metaclass=abc.ABCMeta):
         ))
         return await self._client.make_request("DELETE", "/sapi/v1/margin/order", qs_params=params, send_sig=True)
 
-    async def get_trades(self, symbol: str, order_id: Optional[int] = None) -> List[dict]:
-        params: Dict[str, Any] = {
-            "symbol": symbol,
-            "isIsolated": json.dumps(self.is_isolated),
-        }
-        if order_id is not None:
-            params["orderId"] = order_id
-        return await self._client.make_request("GET", "/sapi/v1/margin/myTrades", qs_params=params, send_sig=True)
-
     async def create_oco(
             self, symbol: str, side: str, quantity: Decimal, price: Decimal, stop_price: Decimal,
             stop_limit_price: Optional[Decimal] = None, stop_limit_time_in_force: Optional[str] = None,
@@ -129,21 +94,6 @@ class MarginAccount(metaclass=abc.ABCMeta):
         ))
         params.update(kwargs)
         return await self._client.make_request("POST", "/sapi/v1/margin/order/oco", data=params, send_sig=True)
-
-    async def query_oco_order(
-            self, order_list_id: Optional[int] = None, client_order_list_id: Optional[str] = None
-    ) -> dict:
-        assert (order_list_id is not None) ^ (client_order_list_id is not None), \
-            "Either order_list_id or client_order_list_id should be set"
-
-        params: Dict[str, Any] = {
-            "isIsolated": json.dumps(self.is_isolated),
-        }
-        base.set_optional_params(params, (
-            ("orderListId", order_list_id),
-            ("origClientOrderId", client_order_list_id),
-        ))
-        return await self._client.make_request("GET", "/sapi/v1/margin/orderList", qs_params=params, send_sig=True)
 
     async def cancel_oco_order(
             self, symbol: str, order_list_id: Optional[int] = None, client_order_list_id: Optional[str] = None
