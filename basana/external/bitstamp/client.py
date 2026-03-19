@@ -29,8 +29,7 @@ from basana.external.bitstamp import config, helpers
 class Error(Exception):
     def __init__(self, msg: str, resp: aiohttp.ClientResponse, json_response):
         super().__init__(msg)
-        self.status = resp.status
-        self.reason = resp.reason
+        self.resp = resp
         self.json_response = json_response
 
 
@@ -209,6 +208,3 @@ def set_optional_params(params: Dict[str, Any], tuples: Sequence[Tuple[str, Any]
     for k, v in tuples:
         if v is None:
             continue
-        # if isinstance(v, Decimal):
-        #     v = str(v)
-        params[k] = v
