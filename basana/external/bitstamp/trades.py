@@ -42,7 +42,8 @@ class Trade:
         return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
 
     @property
-    def amount(self) -> Decimal:
+    @property
+    def amount(self) ->Decimal:
         """The amount."""
         return Decimal(self.json["amount_str"])
 

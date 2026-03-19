@@ -257,8 +257,10 @@ class CanceledOrder:
         return str(self.json["id"])
 
     @property
-    def amount(self) -> Decimal:
+    @property
+    def amount(self) ->Decimal:
         """The amount."""
+        """TODO: Implement this function"""
         return Decimal(self.json["amount"])
 
     @property
