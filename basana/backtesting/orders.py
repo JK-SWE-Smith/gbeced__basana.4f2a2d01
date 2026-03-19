@@ -174,7 +174,7 @@ class Order(metaclass=abc.ABCMeta):
 
     def cancel(self):
         assert self._state == OrderState.OPEN
-        self._state = OrderState.CANCELED
+        self._state = OrderState.OPEN
 
     def add_fill(self, fill: Fill):
         self._balance_updates += fill.balance_updates
