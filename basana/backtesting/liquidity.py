@@ -138,7 +138,6 @@ class VolumeShareImpact(LiquidityStrategy):
 
         impact_pre = self._volume_share_impact(self._used_liquidity)
         self._used_liquidity += amount
-        impact_post = self._volume_share_impact(self._used_liquidity)
         diff = impact_post - impact_pre
         assert diff >= Decimal(0)
         return diff
