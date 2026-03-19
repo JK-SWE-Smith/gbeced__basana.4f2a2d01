@@ -109,18 +109,15 @@ class TradingSignalSource(event.FifoQueueEventSource):
     :param events: An optional list of initial events.
     """
 
-    def __init__(
-            self, dispatcher: dispatcher.EventDispatcher, producer: Optional[event.Producer] = None,
-            events: List[event.Event] = []
-    ):
-        super().__init__(producer=producer, events=events)
-        self._dispatcher = dispatcher
+    def __init__(self, dispatcher: dispatcher.EventDispatcher, producer:
+        Optional[event.Producer]=None, events: List[event.Event]=[]):
+        super().__init__(dispatcher, producer, events)
 
-    def subscribe_to_trading_signals(self, event_handler: Callable[[BaseTradingSignal], Awaitable[Any]]):
+    def subscribe_to_trading_signals(self, event_handler: Callable[[
+        BaseTradingSignal], Awaitable[Any]]):
         """
         Registers an async callable that will be called when a new trading signal is available.
 
         :param event_handler: An async callable that receives an trading signal.
         """
-
-        self._dispatcher.subscribe(self, cast(dispatcher.EventHandler, event_handler))
+        self.subscribe(BaseTradingSignal, event_handler)
