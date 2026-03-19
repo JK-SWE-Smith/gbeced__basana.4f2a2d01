@@ -249,8 +249,6 @@ class MarketOrder(Order):
         if self.amount_pending > liquidity_strategy.available_liquidity:
             logger.debug(logs.StructuredMessage("Not enough liquidity to fill order", order_id=self.id))
             return None
-
-        amount = self.amount_pending
         price = slipped_price(bar.open, amount, self, liquidity_strategy)
         base_sign = helpers.get_base_sign_for_operation(self.operation)
         return Fill(
