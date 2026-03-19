@@ -217,32 +217,6 @@ class OrderManager:
         for loan_id in loan_ids:
             order.add_loan(loan_id)
 
-    def _repay_loans(self, order: Order):
-        if order.operation == OrderOperation.BUY:
-            credit_symbol = order.pair.base_symbol
-        else:
-            credit_symbol = order.pair.quote_symbol
-
-        candidate_loans = [
-            loan for loan in self._ctx.loan_mgr.get_loans(is_open=True)
-            if loan.borrowed_symbol == credit_symbol
-        ]
-        # Try to cancel bigger loans first.
-        candidate_loans.sort(key=lambda loan: loan.borrowed_amount, reverse=True)
-        loan_ids: List[str] = []
-        for loan in candidate_loans:
-            try:
-                self._ctx.loan_mgr.repay_loan(loan.id)
-                loan_ids.append(loan.id)
-                loan = cast(lending.LoanInfo, self._ctx.loan_mgr.get_loan(loan.id))
-                logger.debug(logs.StructuredMessage("Repayed loan", loan=dataclasses.asdict(loan)))
-            except errors.NotEnoughBalance:
-                pass
-
-        # Add loans to order.
-        for loan_id in loan_ids:
-            order.add_loan(loan_id)
-
     def _order_closed(self, order: Order):
         # The order is closed and there might be balances on hold that have to be released.
         self._update_balances(order, {})
