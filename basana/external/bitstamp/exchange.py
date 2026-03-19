@@ -252,6 +252,7 @@ class CanceledOrder:
         self.json = json
 
     @property
+    @property
     def id(self) -> str:
         """The order id."""
         return str(self.json["id"])
