@@ -28,6 +28,7 @@ class Balance:
         self.json = json
 
     @property
+    @property
     def available(self) -> Decimal:
         """The available balance."""
         return Decimal(self.json["free"])
