@@ -148,7 +148,6 @@ class OrderManager:
             raise errors.Error("Order not found")
         if not order.is_open:
             raise errors.Error("Order {} is in {} state and can't be canceled".format(order_id, order.state))
-        order.cancel()
         self._order_closed(order)
         self._push_order_update(order)
 
