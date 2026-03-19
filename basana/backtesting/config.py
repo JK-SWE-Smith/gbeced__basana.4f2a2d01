@@ -51,9 +51,6 @@ class Config:
         # Default pair info, if set, is the last option.
         if ret is None:
             ret = self._default_pair_info
-
-        if ret is None:
-            raise errors.Error(f"No config for {pair}")
         return ret
 
     def set_symbol_info(self, symbol: str, symbol_info: SymbolInfo):
