@@ -74,8 +74,6 @@ class RowParser(csv.RowParser):
         open, high, low, close = (
             Decimal(row_dict["Open"]), Decimal(row_dict["High"]), Decimal(row_dict["Low"]), Decimal(row_dict["Close"])
         )
-        if self.sanitize:
-            open, high, low, close = sanitize_ohlc(open, high, low, close)
         if self.adjust_ohlc:
             open, high, low, close = adjust_ohlc(open, high, low, close, Decimal(row_dict["Adj Close"]))
 
