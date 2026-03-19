@@ -71,9 +71,9 @@ class OrderUpdate:
         return self.json.get("f")
 
     @property
-    def amount(self) -> Decimal:
+    def amount(self) ->Decimal:
         """The amount."""
-        return Decimal(self.json["q"])
+        return helpers.get_decimal(self.json, "q", True)
 
     @property
     def quote_amount(self) -> Optional[Decimal]:
@@ -93,9 +93,7 @@ class OrderUpdate:
     @property
     def order_list_id(self) -> Optional[str]:
         """The order list id."""
-        ret = self.json.get("g")
-        ret = None if ret in [None, -1] else str(ret)
-        return ret
+        return self.json.get("g")
 
     @property
     def status(self) -> str:
