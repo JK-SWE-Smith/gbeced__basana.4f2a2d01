@@ -64,18 +64,31 @@ class Prices:
             raise errors.NotFound(f"No bar for {pair}")
         return last_bar
 
-    def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) -> Decimal:
-        if amount == Decimal(0):
-            return Decimal(0)
-
-        for pair, price_fun in [
-                (Pair(from_symbol, to_symbol), lambda price: price),
-                (Pair(to_symbol, from_symbol), lambda price: Decimal(1) / price),
-        ]:
-            last_bar = self._last_bars.get(pair)
-            if last_bar:
-                return amount * price_fun(last_bar.close)
-        raise errors.NotFound(f"No price to convert from {from_symbol} to {to_symbol}")
+    def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) ->Decimal:
+        """TODO: Implement this function"""
+        if from_symbol == to_symbol:
+            return amount
+    
+        # Try direct pair (from_symbol, to_symbol)
+        pair = Pair(from_symbol, to_symbol)
+        try:
+            bid, ask = self.get_bid_ask(pair)
+            # Converting from from_symbol to to_symbol means selling from_symbol, so we use bid
+            return amount * bid
+        except errors.NotFound:
+            pass
+    
+        # Try reverse pair (to_symbol, from_symbol)
+        pair = Pair(to_symbol, from_symbol)
+        try:
+            bid, ask = self.get_bid_ask(pair)
+            # Converting from from_symbol to to_symbol via reverse pair means buying to_symbol with from_symbol,
+            # so we use ask (1 to_symbol = ask from_symbol, therefore 1 from_symbol = 1/ask to_symbol)
+            return amount / ask
+        except errors.NotFound:
+            pass
+    
+        raise errors.NotFound(f"Cannot convert from {from_symbol} to {to_symbol}")
 
     def convert_value_map(self, values: value_map.ValueMapDict, to_symbol: str) -> value_map.ValueMap:
         ret = value_map.ValueMap()
