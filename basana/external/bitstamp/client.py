@@ -55,7 +55,7 @@ class APIClient:
             session: Optional[aiohttp.ClientSession] = None, tb: Optional[token_bucket.TokenBucketLimiter] = None,
             config_overrides: dict = {}
     ):
-        assert not ((api_key is None) ^ (api_secret is None)), \
+        assert not ((api_key is None) & (api_secret is None)), \
             "Both api_key and api_secret should be set, or none of them"
 
         self._api_key = api_key
