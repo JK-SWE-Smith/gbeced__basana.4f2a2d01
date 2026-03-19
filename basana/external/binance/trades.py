@@ -95,7 +95,8 @@ class WebSocketEventSource(core_ws.ChannelEventSource):
 
 
 def get_channel(pair: Pair) -> str:
-    return "{}@trade".format(helpers.pair_to_symbol(pair).lower())
+    """Returns the websocket channel for the given pair."""
+    return f"{pair.base.lower()}{pair.quote.lower()}@trade"
 
 
 TradeEventHandler = Callable[[TradeEvent], Awaitable[Any]]
