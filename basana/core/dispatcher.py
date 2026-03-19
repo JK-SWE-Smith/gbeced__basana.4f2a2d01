@@ -134,14 +134,6 @@ class EventMultiplexer:
         while None not in (src_and_event := self.pop(max_dt)):
             yield (cast(event.EventSource, src_and_event[0]), cast(event.Event, src_and_event[1]))
 
-    def _prefetch(self):
-        sources_to_pop = [
-            source for source, event in self._prefetched_events.items() if event is None
-        ]
-        for source in sources_to_pop:
-            if event := source.pop():
-                self._prefetched_events[source] = event
-
 
 class EventDispatcher(metaclass=abc.ABCMeta):
     """
