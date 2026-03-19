@@ -190,9 +190,6 @@ class OrderManager:
             symbol: self._ctx.account_balances.get_available_balance(symbol) - required_amount
             for symbol, required_amount in required_balances.items()
         }
-        balances_short = {
-            symbol: -amount for symbol, amount in post_hold.items() if amount < Decimal(0)
-        }
 
         loan_ids: List[str] = []
         try:
