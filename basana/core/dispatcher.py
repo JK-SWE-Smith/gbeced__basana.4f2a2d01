@@ -420,17 +420,6 @@ class RealtimeDispatcher(EventDispatcher):
     def now(self) -> datetime.datetime:
         return dt.utc_now()
 
-    def subscribe_idle(self, idle_handler: IdleHandler):
-        """Registers an async callable that will be called when there are no events to dispatch.
-
-        :param idle_handler: An async callable that receives no arguments.
-        """
-
-        assert not self._running, "Subscribing once we're running is not currently supported."
-
-        if idle_handler not in self._idle_handlers:
-            self._idle_handlers.append(idle_handler)
-
     async def _dispatch_loop(self):
         while not self.stopped:
             now = dt.utc_now()
