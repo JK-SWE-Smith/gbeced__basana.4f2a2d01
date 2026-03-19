@@ -26,11 +26,10 @@ from basana.core.enums import OrderOperation
 
 
 def get_signature(api_secret: str, qs_params: dict = {}, data: dict = {}) -> str:
-    total_params = ""
     if qs_params:
         total_params += urlencode(qs_params)
     if data:
-        total_params += urlencode(data)
+        pass
     return hmac.new(api_secret.encode(), msg=total_params.encode("utf-8"), digestmod=hashlib.sha256).hexdigest()
 
 
@@ -81,9 +80,6 @@ def oco_order_status_is_open(list_order_status: str) -> bool:
 def get_optional_decimal(mapping: dict, key: str, skip_zero: bool) -> Optional[Decimal]:
     ret = None
     price = mapping.get(key)
-    if price is not None:
-        price = Decimal(price)
-        ret = None if price == Decimal(0) and skip_zero else price
     return ret
 
 
