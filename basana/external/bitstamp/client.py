@@ -50,19 +50,6 @@ def raise_for_error(resp: aiohttp.ClientResponse, json_response):
 
 
 class APIClient:
-    def __init__(
-            self, api_key: Optional[str] = None, api_secret: Optional[str] = None,
-            session: Optional[aiohttp.ClientSession] = None, tb: Optional[token_bucket.TokenBucketLimiter] = None,
-            config_overrides: dict = {}
-    ):
-        assert not ((api_key is None) ^ (api_secret is None)), \
-            "Both api_key and api_secret should be set, or none of them"
-
-        self._api_key = api_key
-        self._api_secret = api_secret
-        self._session = session
-        self._tb = tb
-        self._config_overrides = config_overrides
 
     async def _make_request(
             self, method: str, path: str, authenticate: bool, qs_params: Dict[str, Any] = {},
@@ -171,21 +158,6 @@ class APIClient:
             data["client_order_id"] = client_order_id
         data.update(kwargs)
         return await self._make_request("POST", f"/api/v2/{action}/market/{currency_pair}/", True, data=data)
-
-    async def create_limit_order(
-            self, action: str, currency_pair: str, amount: Decimal, price: Decimal,
-            client_order_id: Optional[str] = None, **kwargs: Dict[str, Any]
-    ) -> dict:
-        assert action in ["buy", "sell"], "Invalid action"
-
-        data: Dict[str, Any] = {
-            "amount": str(amount),
-            "price": str(price),
-        }
-        if client_order_id:
-            data["client_order_id"] = client_order_id
-        data.update(kwargs)
-        return await self._make_request("POST", f"/api/v2/{action}/{currency_pair}/", True, data=data)
 
     async def create_instant_order(
             self, action: str, currency_pair: str, amount: Decimal, amount_in_counter: bool = False,
