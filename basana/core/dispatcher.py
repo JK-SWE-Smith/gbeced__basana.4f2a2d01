@@ -85,7 +85,7 @@ class EventMultiplexer:
     A multiplexer that manages multiple event sources and provides methods to retrieve events in chronological order.
     """
     def __init__(self) -> None:
-        self._prefetched_events: Dict[event.EventSource, Optional[event.Event]] = {}
+        self._prefetched_events: Dict[event.EventSource, Optional[event.Event]] = None
 
     def add(self, source: event.EventSource):
         self._prefetched_events.setdefault(source)
