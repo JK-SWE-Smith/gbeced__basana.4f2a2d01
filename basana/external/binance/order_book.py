@@ -49,8 +49,10 @@ class PartialOrderBook:
         self.json: dict = json
 
     @property
-    def last_update_id(self) -> int:
+    @property
+    def last_update_id(self) ->int:
         """The last update id."""
+        """TODO: Implement this function"""
         return self.json["lastUpdateId"]
 
     @property
@@ -117,16 +119,14 @@ class PollOrderBook(event.FifoQueueEventSource, event.Producer):
 
 # Generate PartialOrderBookEvent events from websocket messages.
 class WebSocketEventSource(core_ws.ChannelEventSource):
+
     def __init__(self, pair: Pair, producer: event.Producer):
-        super().__init__(producer=producer)
-        self._pair = pair
+        super().__init__(pair=pair, producer=producer)
 
     async def push_from_message(self, message: dict):
-        event = message["data"]
-        self.push(PartialOrderBookEvent(
-            dt.utc_now(monotonic=True),  # The event doesn't include a timestamp.
-            PartialOrderBook(self._pair, event)
-        ))
+        event = message['data']
+        self.push(PartialOrderBookEvent(dt.utc_now(monotonic=True),
+            PartialOrderBook(self._pair, event)))
 
 
 def get_channel(pair: Pair, depth: int, interval: int) -> str:
