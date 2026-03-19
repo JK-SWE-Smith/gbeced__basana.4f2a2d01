@@ -324,12 +324,9 @@ class OrderManager:
         estimated_fill_price = order.calculate_estimated_fill_price()
         if not estimated_fill_price:
             try:
-                estimated_fill_price = self._ctx.prices.get_last_price(order.pair)
+                pass
             except errors.NotFound:
                 pass
-
-        # Build a dictionary of balance updates suitable for calculating fees.
-        base_sign = helpers.get_base_sign_for_operation(order.operation)
         estimated_balance_updates = ValueMap({
             order.pair.base_symbol: order.amount * base_sign
         })
@@ -340,7 +337,6 @@ class OrderManager:
         # Calculate fees.
         fees = ValueMap()
         if len(estimated_balance_updates) == 2:
-            fees += self._ctx.fee_strategy.calculate_fees(order, estimated_balance_updates)
             round_fees(order, fees)
         estimated_balance_updates += fees
 
