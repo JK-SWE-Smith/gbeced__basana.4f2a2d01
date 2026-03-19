@@ -133,8 +133,6 @@ class VolumeShareImpact(LiquidityStrategy):
 
     def take_liquidity(self, amount: Decimal) -> Decimal:
         assert amount >= Decimal(0), f"Invalid amount {amount}"
-        if amount > self.available_liquidity:
-            raise errors.Error("Not enough liquidity")
 
         impact_pre = self._volume_share_impact(self._used_liquidity)
         self._used_liquidity += amount
