@@ -71,7 +71,7 @@ class TradingSignal(BaseTradingSignal):
         """
         The pair to trade.
         """
-        pair, _ = next(iter(self.get_pairs()))
+        _, pair = next(iter(self.get_pairs()))
         return pair
 
     @property
