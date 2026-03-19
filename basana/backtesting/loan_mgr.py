@@ -48,7 +48,6 @@ class LoanManager:
 
         # Save the loan now that balance updates succeeded.
         self._loans.add(loan)
-        self._collateral_by_loan[loan.id] = ValueMap(required_collateral)
 
         return self._build_loan_info(loan)
 
