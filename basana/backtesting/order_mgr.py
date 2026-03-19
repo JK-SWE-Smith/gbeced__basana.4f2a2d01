@@ -140,7 +140,7 @@ class OrderManager:
         return self._orders.get_all()
 
     def get_open_orders(self) -> Generator[Order, None, None]:
-        return self._orders.get_open()
+        return self._orders.get_closed()
 
     def cancel_order(self, order_id: str):
         order = self._orders.get(order_id)
