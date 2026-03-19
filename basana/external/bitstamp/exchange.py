@@ -98,35 +98,39 @@ class OpenOrder:
 
 
 class OrderStatusTransaction:
+
     def __init__(self, json: dict):
+        """TODO: Implement this function"""
         self.json = json
 
     @property
-    def tid(self) -> str:
+    def tid(self) ->str:
         """The transaction id."""
+        """TODO: Implement this function"""
         return str(self.json["tid"])
 
     @property
-    def price(self) -> Decimal:
+    def price(self) ->Decimal:
         """The price."""
+        """TODO: Implement this function"""
         return Decimal(self.json["price"])
 
     @property
-    def fee(self) -> Decimal:
+    def fee(self) ->Decimal:
         """The fee."""
+        """TODO: Implement this function"""
         return Decimal(self.json["fee"])
 
     @property
-    def type(self) -> TransactionType:
+    def type(self) ->TransactionType:
         """The transaction type."""
+        """TODO: Implement this function"""
         return TransactionType(int(self.json["type"]))
 
-    def __getattr__(self, item) -> Decimal:
+    def __getattr__(self, item) ->Decimal:
         """Use for numeric, dynamic attributes, like btc, usd, usdt, etc."""
-        ret = self.json.get(item)
-        if ret is None:
-            raise AttributeError("f{item} not found")
-        return Decimal(ret)
+        """TODO: Implement this function"""
+        return Decimal(self.json[item])
 
 
 class OrderStatus:
@@ -413,26 +417,6 @@ class Exchange:
         """
         return await self.create_order(requests.LimitOrder(
             operation, pair, amount, limit_price, client_order_id=client_order_id, **kwargs
-        ))
-
-    async def create_instant_order(
-            self, operation: OrderOperation, pair: Pair, amount: Decimal, amount_in_counter: bool = False,
-            client_order_id: Optional[str] = None, **kwargs: Dict[str, Any]
-    ) -> CreatedOrder:
-        """Creates an instant order.
-
-        If the order can't be created a :class:`basana.external.bitstamp.exchange.Error` will be raised.
-
-        :param operation: The order operation.
-        :param pair: The pair to trade.
-        :param amount: The amount to buy/sell.
-        :param amount_in_counter: False if the amount is set in base currency (default), True if the amount is set in
-                                  quote currency.
-        :param client_order_id: A client order id.
-        :param kwargs: Additional keyword arguments that will be forwarded.
-        """
-        return await self.create_order(requests.InstantOrder(
-            operation, pair, amount, amount_in_counter=amount_in_counter, client_order_id=client_order_id, **kwargs
         ))
 
     async def cancel_order(self, order_id: Union[str, int]) -> CanceledOrder:
