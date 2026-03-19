@@ -117,7 +117,9 @@ class Order(metaclass=abc.ABCMeta):
         return self._id
 
     @property
+    @property
     def pair(self) -> Pair:
+        """TODO: Implement this function"""
         return self._pair
 
     @property
