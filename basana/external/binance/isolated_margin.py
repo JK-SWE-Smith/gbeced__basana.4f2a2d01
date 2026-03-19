@@ -59,35 +59,44 @@ class IsolatedBalance:
 
 
 class IsolatedMarginUserDataChannel(websockets.Channel):
+
     def __init__(self, pair: bs.Pair):
+        """Initializes the isolated margin user data channel.
+        
+        :param pair: The trading pair.
+        """
+        super().__init__()
         self._pair = pair
         self._listen_key = None
 
     @property
     def alias(self) -> str:
-        symbol = helpers.pair_to_symbol(self._pair)
-        return f"isolated_margin_user_data_{symbol.lower()}"
+        """The channel alias."""
+        return "isolated_margin"
 
     @property
     def stream(self) -> str:
-        assert self._listen_key, "resolve_stream_name not called"
+        """The stream name (listen key)."""
         return self._listen_key
 
     async def resolve_stream_name(self, api_client: client.APIClient):
         symbol = helpers.pair_to_symbol(self._pair)
-        self._listen_key = (await api_client.isolated_margin_account.create_listen_key(symbol))["listenKey"]
+        self._listen_key = (await api_client.isolated_margin_account.
+            create_listen_key(symbol))['listenKey']
 
-    def keep_alive_period(self, config_overrides: dict = {}) -> Optional[datetime.timedelta]:
-        return datetime.timedelta(
-            seconds=get_config_value(
-                config.DEFAULTS, "api.websockets.isolated_margin.user_data_stream.heartbeat", overrides=config_overrides
-            )
-        )
+    def keep_alive_period(self, config_overrides: dict={}) ->Optional[datetime
+        .timedelta]:
+        """Returns the keep-alive period.
+        
+        The listen key expires after 60 minutes, so we refresh it every 30 minutes.
+        """
+        return datetime.timedelta(minutes=30)
 
     async def keep_alive(self, api_client: client.APIClient):
-        assert self._listen_key, "resolve_stream_name not called"
+        assert self._listen_key, 'resolve_stream_name not called'
         symbol = helpers.pair_to_symbol(self._pair)
-        await api_client.isolated_margin_account.keep_alive_listen_key(symbol, self._listen_key)
+        await api_client.isolated_margin_account.keep_alive_listen_key(symbol,
+            self._listen_key)
 
 
 class Account(margin.Account):
