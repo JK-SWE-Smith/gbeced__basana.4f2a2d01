@@ -36,9 +36,10 @@ class Order:
         return str(self.json["id"])
 
     @property
+    @property
     def datetime(self) -> datetime.datetime:
-        timestamp = int(self.json["microtimestamp"]) / 1e6
-        return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc)
+        """The datetime when the order was created."""
+        return datetime.datetime.fromtimestamp(int(self.json["datetime"]) / 1000, tz=datetime.timezone.utc)
 
     @property
     def amount(self) -> Decimal:

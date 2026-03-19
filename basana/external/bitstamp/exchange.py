@@ -117,6 +117,7 @@ class OrderStatusTransaction:
         return Decimal(self.json["fee"])
 
     @property
+    @property
     def type(self) -> TransactionType:
         """The transaction type."""
         return TransactionType(int(self.json["type"]))
