@@ -46,7 +46,6 @@ class MarketOrder(ExchangeOrder):
     ):
         assert (amount is not None) ^ (quote_amount is not None), "Either amount or quote_amount should be set"
         super().__init__(operation, pair, amount, client_order_id=client_order_id, **kwargs)
-        self._quote_amount = quote_amount
 
     async def create_order(self, spot_account_cli) -> dict:
         return await spot_account_cli.create_order(
@@ -92,29 +91,28 @@ class StopLimitOrder(ExchangeOrder):
 
 
 class OCOOrder:
-    def __init__(
-            self, operation: OrderOperation, pair: Pair, amount: Decimal, limit_price: Decimal, stop_price: Decimal,
-            stop_limit_price: Optional[Decimal] = None, stop_limit_time_in_force: str = "GTC",
-            list_client_order_id: Optional[str] = None, limit_client_order_id: Optional[str] = None,
-            stop_client_order_id: Optional[str] = None, **kwargs: Dict[str, Any]
-    ):
-        self._operation = operation
-        self._pair = pair
-        self._amount = amount
+
+    def __init__(self, operation: OrderOperation, pair: Pair, amount:
+        Decimal, limit_price: Decimal, stop_price: Decimal,
+        stop_limit_price: Optional[Decimal]=None, stop_limit_time_in_force:
+        str='GTC', list_client_order_id: Optional[str]=None,
+        limit_client_order_id: Optional[str]=None, stop_client_order_id:
+        Optional[str]=None, **kwargs: Dict[str, Any]):
+        super().__init__(operation, pair, amount, **kwargs)
         self._limit_price = limit_price
         self._stop_price = stop_price
         self._stop_limit_price = stop_limit_price
-        self._stop_limit_time_in_force = None if stop_limit_price is None else stop_limit_time_in_force
+        self._stop_limit_time_in_force = stop_limit_time_in_force
         self._list_client_order_id = list_client_order_id
         self._limit_client_order_id = limit_client_order_id
         self._stop_client_order_id = stop_client_order_id
-        self._kwargs = kwargs
 
-    async def create_order(self, spot_account_cli) -> dict:
-        return await spot_account_cli.create_oco(
-            helpers.pair_to_symbol(self._pair), helpers.order_operation_to_side(self._operation),
-            self._amount, self._limit_price, self._stop_price, stop_limit_price=self._stop_limit_price,
-            stop_limit_time_in_force=self._stop_limit_time_in_force, list_client_order_id=self._list_client_order_id,
-            limit_client_order_id=self._limit_client_order_id, stop_client_order_id=self._stop_client_order_id,
-            **self._kwargs
-        )
+    async def create_order(self, spot_account_cli) ->dict:
+        return await spot_account_cli.create_oco(helpers.pair_to_symbol(
+            self._pair), helpers.order_operation_to_side(self._operation),
+            self._amount, self._limit_price, self._stop_price,
+            stop_limit_price=self._stop_limit_price,
+            stop_limit_time_in_force=self._stop_limit_time_in_force,
+            list_client_order_id=self._list_client_order_id,
+            limit_client_order_id=self._limit_client_order_id,
+            stop_client_order_id=self._stop_client_order_id, **self._kwargs)
