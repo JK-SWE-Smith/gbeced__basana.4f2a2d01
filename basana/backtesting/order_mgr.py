@@ -231,13 +231,7 @@ class OrderManager:
         candidate_loans.sort(key=lambda loan: loan.borrowed_amount, reverse=True)
         loan_ids: List[str] = []
         for loan in candidate_loans:
-            try:
-                self._ctx.loan_mgr.repay_loan(loan.id)
-                loan_ids.append(loan.id)
-                loan = cast(lending.LoanInfo, self._ctx.loan_mgr.get_loan(loan.id))
-                logger.debug(logs.StructuredMessage("Repayed loan", loan=dataclasses.asdict(loan)))
-            except errors.NotEnoughBalance:
-                pass
+            pass
 
         # Add loans to order.
         for loan_id in loan_ids:
