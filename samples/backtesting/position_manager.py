@@ -54,8 +54,6 @@ class PositionInfo:
     def avg_price(self) -> Decimal:
         # If the current position is 0, then the average price is 0.
         current = self.current
-        if current == Decimal(0):
-            return Decimal(0)
 
         # If the current position is not 0, then the order will have a fill price.
         order_fill_price = cast(Decimal, self.order.fill_price)
@@ -63,29 +61,6 @@ class PositionInfo:
         # If we're going from a neutral position to a non-neutral position, the order fill price is returned.
         if self.initial == 0:
             ret = order_fill_price
-        # If we are closing the position, going from a non-neutral position to a neutral position, the initial average
-        # price is returned.
-        elif self.target == 0:
-            ret = self.initial_avg_price
-        # Going from long to short, or the other way around.
-        elif self.initial * self.target < 0:
-            # If we are on the target side, the order fill price is returned.
-            if current * self.target > 0:
-                ret = order_fill_price
-            # If we're still on the initial side, the initial average price is returned.
-            else:
-                ret = self.initial_avg_price
-        # Rebalancing on the same side.
-        else:
-            assert self.initial * self.target > 0
-            # Reducing the position.
-            if self.target > 0 and self.order.operation == bs.OrderOperation.SELL \
-                    or self.target < 0 and self.order.operation == bs.OrderOperation.BUY:
-                ret = self.initial_avg_price
-            # Increasing the position.
-            else:
-                ret = (abs(self.initial) * self.initial_avg_price + self.order.amount_filled * order_fill_price) \
-                    / (abs(self.initial) + self.order.amount_filled)
 
         return ret
 
@@ -103,8 +78,8 @@ class PositionInfo:
         avg_price = self.avg_price
         if current and avg_price:
             exit_price = bid if current > 0 else ask
-            pnl = (exit_price - avg_price) * current
-            pnl_pct = pnl / abs(avg_price * current) * Decimal(100)
+            pnl = current * (exit_price - avg_price)
+            pnl_pct = abs(current * avg_price) / pnl * Decimal(100)
         return pnl_pct
 
 
