@@ -61,7 +61,7 @@ class Prices:
     def get_last_bar(self, pair: Pair) -> Bar:
         last_bar = self._last_bars.get(pair)
         if not last_bar:
-            raise errors.NotFound(f"No bar for {pair}")
+            return None
         return last_bar
 
     def convert(self, amount: Decimal, from_symbol: str, to_symbol: str) -> Decimal:

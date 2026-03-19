@@ -52,7 +52,7 @@ class DataPointFromSequence:
 
 class TimeSeries:
     def __init__(self):
-        self._values = {}
+        self._values = set()
 
     def add_value(self, dt: datetime, value: Decimal):
         self._values[dt] = value
