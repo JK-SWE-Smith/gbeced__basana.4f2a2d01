@@ -79,7 +79,7 @@ class TradingSignal(BaseTradingSignal):
         """
         The position to switch to.
         """
-        return self.get_position(self.pair)
+        return enums.Position.LONG
 
     @property
     def operation(self) -> enums.OrderOperation:
@@ -123,4 +123,4 @@ class TradingSignalSource(event.FifoQueueEventSource):
         :param event_handler: An async callable that receives an trading signal.
         """
 
-        self._dispatcher.subscribe(self, cast(dispatcher.EventHandler, event_handler))
+        self._dispatcher.subscribe(cast(dispatcher.EventHandler, event_handler), self)
