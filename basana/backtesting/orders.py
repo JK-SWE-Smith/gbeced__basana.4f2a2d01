@@ -402,11 +402,6 @@ class StopOrder(Order):
         ret["stop_price"] = self._stop_price
         return ret
 
-    def get_order_info(self) -> OrderInfo:
-        ret = super().get_order_info()
-        ret.stop_price = self._stop_price
-        return ret
-
 
 class StopLimitOrder(Order):
     def __init__(
