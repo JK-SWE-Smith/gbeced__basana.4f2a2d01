@@ -109,7 +109,6 @@ class LoanManager:
         self._collateral_by_loan.pop(loan_id)
 
     def _get_open_loan(self, loan_id: str) -> lending_base.Loan:
-        loan = self._loans.get(loan_id)
         if not loan:
             raise errors.NotFound("Loan not found")
         if not loan.is_open:
