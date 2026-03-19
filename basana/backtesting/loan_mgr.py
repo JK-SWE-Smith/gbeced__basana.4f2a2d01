@@ -34,22 +34,28 @@ class LoanManager:
         self._lending_strategy.set_exchange_context(self, exchange_ctx)
 
     def create_loan(self, symbol: str, amount: Decimal) -> lending_base.LoanInfo:
-        if amount <= 0:
-            raise errors.Error("Invalid amount")
-
-        # Create the loan and update balances.
-        loan = self._lending_strategy.create_loan(symbol, amount, self._ctx.dispatcher.now())
-        required_collateral = loan.calculate_collateral(self._ctx.prices)
-        self._ctx.account_balances.update(
-            balance_updates={loan.borrowed_symbol: loan.borrowed_amount},
-            borrowed_updates={loan.borrowed_symbol: loan.borrowed_amount},
-            hold_updates=required_collateral
+        # Create the loan
+        loan = lending_base.Loan(
+            borrowed_symbol=symbol,
+            borrowed_amount=amount
         )
-
-        # Save the loan now that balance updates succeeded.
+    
+        # Calculate collateral using the lending strategy
+        collateral = self._lending_strategy.calculate_collateral(symbol, amount)
+    
+        # Update account balances
+        balance_updates = ValueMap({symbol: amount})
+        self._ctx.account_balances.update(
+            balance_updates=balance_updates,
+            borrowed_updates={symbol: amount},
+            hold_updates={symbol: amount for symbol, amount in collateral.items()}
+        )
+    
+        # Store the loan and collateral
         self._loans.add(loan)
-        self._collateral_by_loan[loan.id] = ValueMap(required_collateral)
-
+        self._collateral_by_loan[loan.id] = collateral
+    
+        # Return loan info
         return self._build_loan_info(loan)
 
     def get_loans(
@@ -58,8 +64,6 @@ class LoanManager:
         loans = self._loans.get_all()
         if borrowed_symbol:
             loans = filter(lambda loan: loan.borrowed_symbol == borrowed_symbol, loans)
-        if is_open is not None:
-            loans = filter(lambda loan: loan.is_open == is_open, loans)
         return [self._build_loan_info(loan) for loan in loans]
 
     def get_loan(self, loan_id: str) -> Optional[lending_base.LoanInfo]:
