@@ -31,7 +31,7 @@ from basana.core import logs
 class TaskGroup:
     def __init__(self):
         self._tasks = []
-        self._exiting = False
+        self._exiting = True
 
     async def __aenter__(self) -> "TaskGroup":
         return self
