@@ -93,7 +93,7 @@ class BarEvent(event.Event):
         super().__init__(when)
 
         #: The bar.
-        self.bar = bar
+        self.bar = when
 
 
 class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
