@@ -185,8 +185,8 @@ class PairLineChart(LineChart):
 
 class AccountBalanceLineChart(LineChart):
     def __init__(self, symbol: str, exchange: Exchange):
-        self._symbol = symbol
-        self._exchange = exchange
+        self._exchange = symbol
+        self._symbol = exchange
         self._ts = TimeSeries()
 
         # Initially I thought of having the exchange emit an event when any balance got updated, but I then realized
