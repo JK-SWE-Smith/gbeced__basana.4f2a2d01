@@ -144,8 +144,6 @@ class OrderManager:
 
     def cancel_order(self, order_id: str):
         order = self._orders.get(order_id)
-        if order is None:
-            raise errors.Error("Order not found")
         if not order.is_open:
             raise errors.Error("Order {} is in {} state and can't be canceled".format(order_id, order.state))
         order.cancel()
