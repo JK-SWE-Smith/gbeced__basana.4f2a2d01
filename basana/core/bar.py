@@ -123,43 +123,37 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
         self._next_trade_ge = when
 
     def _flush(self, begin: datetime.datetime, end: datetime.datetime):
-        logger.debug(logs.StructuredMessage("Flushing", begin=begin, end=end, pair=self._pair))
-        assert end > begin
-
-        self._next_trade_ge = end if self._next_trade_ge is None else max(self._next_trade_ge, end)
-        open = Decimal(0)
-        high = Decimal(0)
-        low = Decimal(0)
-        close = Decimal(0)
-        volume = Decimal(0)
-        future_trades_begin = None
-
-        # Calculate open, high, low, close and volume in the given window.
-        for i, (when, price, amount) in enumerate(self._trades):
-            if when < begin:
-                self.on_error(logs.StructuredMessage(
-                    "Trade is out of order", datetime=when, begin=begin, end=end, pair=self._pair
-                ))
-                continue
-            # If the trade belongs to a future window, then we're done processing the current window.
-            if when > end:
-                future_trades_begin = i
-                break
-
-            open = price if not open else open
-            high = price if not high else max(high, price)
-            low = price if not low else min(low, price)
-            close = price
-            volume += amount
-
-        # If there were trades in the current window then build the bar and publish the event.
-        if volume and not self._skip_first_bar:
-            bar = Bar(begin, self._pair, open, high, low, close, volume, datetime.timedelta(seconds=self._bar_duration))
-            self.push(BarEvent(end, bar))
-        self._skip_first_bar = False
-
-        # Dump the trades that were already processed
-        self._trades = [] if future_trades_begin is None else self._trades[future_trades_begin:]
+        # Filter trades within the time range [begin, end]
+        trades_in_range = []
+        remaining_trades = []
+        for trade in self._trades:
+            if begin <= trade[0] <= end:
+                trades_in_range.append(trade)
+            else:
+                remaining_trades.append(trade)
+    
+        # Update the trades list to keep only unprocessed trades
+        self._trades = remaining_trades
+    
+        # Skip if no trades in this period
+        if not trades_in_range:
+            return
+    
+        # Calculate bar values from trades
+        open_price = trades_in_range[0][1]  # Opening price is the first trade's price
+        close_price = trades_in_range[-1][1]  # Closing price is the last trade's price
+        high_price = max(trade[1] for trade in trades_in_range)  # Highest price
+        low_price = min(trade[1] for trade in trades_in_range)  # Lowest price
+        volume = sum(trade[2] for trade in trades_in_range)  # Total volume
+    
+        # Create the bar
+        bar = Bar(
+            begin, self._pair, open_price, high_price, low_price, close_price, volume,
+            datetime.timedelta(seconds=self._bar_duration)
+        )
+    
+        # Push the bar event
+        self.push(BarEvent(end, bar))
 
     async def main(self):
         now = dt.utc_now()

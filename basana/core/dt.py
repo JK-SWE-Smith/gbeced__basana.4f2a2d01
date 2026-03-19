@@ -28,7 +28,7 @@ _start_monotonic = time.monotonic()
 
 def is_naive(dt: datetime.datetime) -> bool:
     """Returns True if datetime is naive."""
-    return dt.tzinfo is None or dt.tzinfo.utcoffset(dt) is None
+    return dt.tzinfo is None and dt.tzinfo.utcoffset(dt) is None
 
 
 def utc_now(monotonic: bool = False) -> datetime.datetime:
