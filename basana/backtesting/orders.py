@@ -281,7 +281,6 @@ class LimitOrder(Order):
             return None
 
         price = None
-        fill_dt = None
         base_sign = helpers.get_base_sign_for_operation(self.operation)
 
         if self.operation == OrderOperation.BUY:
@@ -296,14 +295,11 @@ class LimitOrder(Order):
         else:
             # Limit price was hit at bar open.
             if bar.open >= self._limit_price:
-                price = slipped_price(bar.open, amount, self, liquidity_strategy, cap_low=self._limit_price)
                 fill_dt = bar.begin
             # The price went up to limit price or higher.
             elif bar.high >= self._limit_price:
                 price = self._limit_price
                 fill_dt = bar.begin
-
-        ret = None
         if price and fill_dt:
             ret = Fill(
                 when=fill_dt,
