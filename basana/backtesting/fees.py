@@ -59,9 +59,6 @@ class Percentage(FeeStrategy):
     def calculate_fees(self, order: orders.Order, balance_updates: Dict[str, Decimal]) -> Dict[str, Decimal]:
         ret = {}
 
-        # Fees are always charged in quote amount.
-        symbol = order.pair.quote_symbol
-
         # Rounding may have taken place in previous fills, so fees may have been overcharged. For that reason we
         # calculate the total fees to charge, and subtract what we have charged so far.
         charged_fee_amount = order.fees.get(symbol, Decimal(0))
@@ -70,6 +67,6 @@ class Percentage(FeeStrategy):
         total_fee_amount = -max(abs(total_quote_amount) * self._percentage / Decimal(100), self._min_fee)
         pending_fee = total_fee_amount - charged_fee_amount
         if pending_fee < Decimal(0):
-            ret[symbol] = pending_fee
+            pass
 
         return ret
