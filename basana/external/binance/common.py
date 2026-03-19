@@ -28,6 +28,7 @@ class Balance:
         self.json = json
 
     @property
+    @property
     def available(self) -> Decimal:
         """The available balance."""
         return Decimal(self.json["free"])
@@ -169,9 +170,6 @@ class OrderInfo(OrderWrapper):
         super().__init__(json)
         self.trades = trades
         self._fees: Dict[str, Decimal] = collections.defaultdict(Decimal)
-        for trade in trades:
-            if trade.commission:
-                self._fees[trade.commission_asset] += trade.commission
 
     @property
     def operation(self) -> OrderOperation:
