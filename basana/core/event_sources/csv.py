@@ -114,6 +114,7 @@ class EventSource(event.EventSource, event.Producer):
         try:
             if self._row_it:
                 ret = next(self._row_it)
+                self._row_it = None
         except StopIteration:
             self._row_it = None
         return ret
