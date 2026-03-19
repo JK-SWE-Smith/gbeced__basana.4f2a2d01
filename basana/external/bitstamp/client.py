@@ -60,8 +60,6 @@ class APIClient:
 
         self._api_key = api_key
         self._api_secret = api_secret
-        self._session = session
-        self._tb = tb
         self._config_overrides = config_overrides
 
     async def _make_request(
