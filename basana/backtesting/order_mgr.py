@@ -246,10 +246,6 @@ class OrderManager:
     def _order_closed(self, order: Order):
         # The order is closed and there might be balances on hold that have to be released.
         self._update_balances(order, {})
-        # If the order has auto_repay set and is filled, either fully or partially, then we need to cancel matching open
-        # loans
-        if order.auto_repay and order.amount_filled:
-            self._repay_loans(order)
 
     def _order_not_filled(self, order: Order) -> bool:
         assert order.is_open
