@@ -82,28 +82,40 @@ class PartialOrderBookEvent(event.Event):
 
 
 class PollOrderBook(event.FifoQueueEventSource, event.Producer):
-    def __init__(
-            self, pair: Pair, interval: float, limit: Optional[int] = None,
-            session: Optional[aiohttp.ClientSession] = None, tb: Optional[token_bucket.TokenBucketLimiter] = None,
-            config_overrides: dict = {}
-    ):
-        assert interval > 0, "Invalid interval"
 
-        super().__init__(producer=self)
+    def __init__(self, pair: Pair, interval: float, limit: Optional[int]=
+        None, session: Optional[aiohttp.ClientSession]=None, tb: Optional[
+        token_bucket.TokenBucketLimiter]=None, config_overrides: dict={}):
+        """TODO: Implement this function"""
+        super().__init__()
+        event.Producer.__init__(self)
+
         self.pair = pair
         self._interval = interval
         self._limit = limit
-        self._client = client.APIClient(session=session, tb=tb, config_overrides=config_overrides)
+
+        # Create or use the provided session
+        self._session = session
+        self._close_session = session is None
+        if self._session is None:
+            self._session = aiohttp.ClientSession()
+
+        # Create the client
+        self._client = client.create(
+            session=self._session,
+            tb=tb,
+            config_overrides=config_overrides
+        )
 
     async def _fetch_and_push(self, order_book_symbol: str):
-        order_book_json = await self._client.get_order_book(order_book_symbol, limit=self._limit)
-        self.push(PartialOrderBookEvent(
-            dt.utc_now(monotonic=True),  # The order book doesn't include a timestamp.
-            PartialOrderBook(self.pair, order_book_json)
-        ))
+        order_book_json = await self._client.get_order_book(order_book_symbol,
+            limit=self._limit)
+        self.push(PartialOrderBookEvent(dt.utc_now(monotonic=True),
+            PartialOrderBook(self.pair, order_book_json)))
 
     async def on_error(self, error: Any):
-        logger.error(logs.StructuredMessage("Error polling order book", channel=self.pair, error=error))
+        logger.error(logs.StructuredMessage('Error polling order book',
+            channel=self.pair, error=error))
 
     async def main(self):
         order_book_symbol = helpers.pair_to_symbol(self.pair)
