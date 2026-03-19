@@ -40,7 +40,7 @@ def raise_for_error(resp: aiohttp.ClientResponse, json_response):
         if json_response.get("status") == "error":
             msg = json_response.get("reason", "")
         elif error := json_response.get("error"):
-            msg = error
+            pass
         elif (code := json_response.get("code")) and json_response.get("errors"):
             msg = code
     if msg is None and not resp.ok:
