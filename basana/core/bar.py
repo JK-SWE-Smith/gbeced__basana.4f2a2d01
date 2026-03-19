@@ -44,37 +44,17 @@ class Bar:
     :param duration: The duration of the trading period.
     """
 
-    def __init__(
-            self, begin: datetime.datetime, pair: pair.Pair,
-            open: Decimal, high: Decimal, low: Decimal, close: Decimal, volume: Decimal,
-            duration: datetime.timedelta
-    ):
-        if high < low:
-            raise InvalidBar(f"high < low on {begin}")
-        elif high < open:
-            raise InvalidBar(f"high < open on {begin}")
-        elif high < close:
-            raise InvalidBar(f"high < close on {begin}")
-        elif low > open:
-            raise InvalidBar(f"low > open on {begin}")
-        elif low > close:
-            raise InvalidBar(f"low > close on {begin}")
-
-        #: The beginning of the period.
+    def __init__(self, begin: datetime.datetime, pair: pair.Pair, open: Decimal,
+        high: Decimal, low: Decimal, close: Decimal, volume: Decimal, duration:
+        datetime.timedelta):
+        """TODO: Implement this function"""
         self.begin = begin
-        #: The trading pair.
         self.pair = pair
-        #: The opening price.
         self.open = open
-        #: The highest traded price.
         self.high = high
-        #: The lowest traded price.
         self.low = low
-        #: The closing price.
         self.close = close
-        #: The volume traded.
         self.volume = volume
-        #: The duration.
         self.duration = duration
 
     @property
