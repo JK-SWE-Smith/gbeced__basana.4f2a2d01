@@ -93,24 +93,20 @@ class OrderInfo:
 
 # This is an internal abstraction to be used by the exchange.
 class Order(metaclass=abc.ABCMeta):
-    def __init__(
-            self, id: str, operation: OrderOperation, pair: Pair, pair_info: PairInfo,
-            amount: Decimal, auto_borrow: bool = False, auto_repay: bool = False
-    ):
-        assert amount > Decimal(0), f"Invalid amount {amount}"
 
+    def __init__(self, id: str, operation: OrderOperation, pair: Pair,
+        pair_info: PairInfo, amount: Decimal, auto_borrow: bool=False,
+        auto_repay: bool=False):
         self._id = id
         self._operation = operation
         self._pair = pair
         self._pair_info = pair_info
         self._amount = amount
-        self._state = OrderState.OPEN
-        self._balance_updates = value_map.ValueMap()
-        self._fees = value_map.ValueMap()
-        self._fills: List[Fill] = []
         self._auto_borrow = auto_borrow
         self._auto_repay = auto_repay
-        self._loan_ids: Set[str] = set()
+        self._state = OrderState.OPEN
+        self._fills: List[Fill] = []
+        self._loan_ids: List[str] = []
 
     @property
     def id(self) -> str:
@@ -142,15 +138,27 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def balance_updates(self) -> value_map.ValueMap:
-        return self._balance_updates
+        ret = value_map.ValueMap()
+        for fill in self._fills:
+            for symbol, amount in fill.balance_updates.items():
+                ret.add(symbol, amount)
+        return ret
 
     @property
     def fees(self) -> value_map.ValueMap:
-        return self._fees
+        ret = value_map.ValueMap()
+        for fill in self._fills:
+            for symbol, amount in fill.fees.items():
+                ret.add(symbol, amount)
+        return ret
 
     @property
     def amount_filled(self) -> Decimal:
-        return abs(self._balance_updates.get(self.pair.base_symbol, Decimal(0)))
+        base_sign = helpers.get_base_sign_for_operation(self.operation)
+        total = Decimal(0)
+        for fill in self._fills:
+            total += abs(fill.balance_updates.get(self._pair.base_symbol, Decimal(0)))
+        return total
 
     @property
     def amount_pending(self) -> Decimal:
@@ -158,7 +166,10 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def quote_amount_filled(self) -> Decimal:
-        return abs(self._balance_updates.get(self.pair.quote_symbol, Decimal(0)))
+        total = Decimal(0)
+        for fill in self._fills:
+            total += abs(fill.balance_updates.get(self._pair.quote_symbol, Decimal(0)))
+        return total
 
     @property
     def fills(self) -> List[Fill]:
@@ -173,30 +184,34 @@ class Order(metaclass=abc.ABCMeta):
         return self._auto_repay
 
     def cancel(self):
-        assert self._state == OrderState.OPEN
         self._state = OrderState.CANCELED
 
     def add_fill(self, fill: Fill):
-        self._balance_updates += fill.balance_updates
-        self._fees += fill.fees
-        if self.amount_filled >= self.amount:
-            self._state = OrderState.COMPLETED
         self._fills.append(fill)
+        if self.amount_pending == Decimal(0):
+            self._state = OrderState.COMPLETED
 
     def add_loan(self, loan_id: str):
-        self._loan_ids.add(loan_id)
+        self._loan_ids.append(loan_id)
 
     def get_order_info(self) -> OrderInfo:
         return OrderInfo(
-            id=self.id, pair=self.pair, is_open=self._state == OrderState.OPEN, operation=self.operation,
-            amount=self.amount, amount_filled=self.amount_filled, amount_remaining=self.amount_pending,
+            id=self._id,
+            pair=self._pair,
+            is_open=self.is_open,
+            operation=self._operation,
+            amount=self._amount,
+            amount_filled=self.amount_filled,
+            amount_remaining=self.amount_pending,
             quote_amount_filled=self.quote_amount_filled,
-            fees={symbol: -amount for symbol, amount in self._fees.items() if amount},
-            loan_ids=[loan_id for loan_id in self._loan_ids], fills=copy.copy(self.fills)
+            fees={symbol: amount for symbol, amount in self.fees.items()},
+            loan_ids=copy.copy(self._loan_ids),
+            fills=copy.copy(self._fills)
         )
 
     @abc.abstractmethod
-    def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy) -> Optional[Fill]:
+    def try_fill(self, bar: bar.Bar, liquidity_strategy: liquidity.
+        LiquidityStrategy) -> Optional[Fill]:
         """
         Try to fill the order.
 
@@ -211,7 +226,7 @@ class Order(metaclass=abc.ABCMeta):
               signs depending on the operation.
             * The order state should not change inside try_fill.
         """
-        raise NotImplementedError()
+        pass
 
     def calculate_estimated_fill_price(self) -> Optional[Decimal]:
         """
@@ -226,11 +241,16 @@ class Order(metaclass=abc.ABCMeta):
 
     def get_debug_info(self) -> dict:
         return {
-            "id": self.id,
-            "pair": self.pair,
-            "operation": self.operation,
-            "amount": self.amount,
-            "amount_filled": self.amount_filled,
+            "id": self._id,
+            "operation": self._operation.name,
+            "pair": str(self._pair),
+            "amount": str(self._amount),
+            "amount_filled": str(self.amount_filled),
+            "amount_pending": str(self.amount_pending),
+            "state": self._state.name,
+            "auto_borrow": self._auto_borrow,
+            "auto_repay": self._auto_repay,
+            "loan_ids": copy.copy(self._loan_ids),
         }
 
 
