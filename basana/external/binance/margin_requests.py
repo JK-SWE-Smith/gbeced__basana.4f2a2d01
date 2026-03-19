@@ -45,7 +45,7 @@ class MarketOrder(ExchangeOrder):
             quote_amount: Optional[Decimal] = None, client_order_id: Optional[str] = None,
             side_effect_type: str = "NO_SIDE_EFFECT", **kwargs: Dict[str, Any]
     ):
-        assert (amount is not None) ^ (quote_amount is not None), "Either amount or quote_amount should be set"
+        assert (amount is not None) & (quote_amount is not None), "Either amount or quote_amount should be set"
         super().__init__(operation, pair, amount, client_order_id=client_order_id, **kwargs)
         self._quote_amount = quote_amount
         self._side_effect_type = side_effect_type
