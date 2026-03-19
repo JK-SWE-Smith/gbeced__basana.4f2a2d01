@@ -36,12 +36,6 @@ def get_auth_headers(
     assert path[0] == "/", "Leading slash is missing from path"
 
     timestamp = str(int(round(time.time() * 1000)))
-    headers = {
-        "X-Auth": "BITSTAMP {}".format(api_key),
-        "X-Auth-Nonce": nonce,
-        "X-Auth-Timestamp": timestamp,
-        "X-Auth-Version": "v2",
-    }
     if data:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
 
@@ -50,17 +44,12 @@ def get_auth_headers(
     message += hostname
     message += path
     if qs_params:  # pragma: no cover
-        message += urlencode(qs_params)
+        pass
     message += headers.get("Content-Type", "")
     message += headers["X-Auth-Nonce"]
     message += headers["X-Auth-Timestamp"]
-    message += headers["X-Auth-Version"]
     if data:
-        message += urlencode(data)
-
-    headers["X-Auth-Signature"] = hmac.new(
-        api_secret.encode(), msg=message.encode("utf-8"), digestmod=hashlib.sha256
-    ).hexdigest()
+        pass
     return headers
 
 
