@@ -535,9 +535,9 @@ class StopLimitOrder(Order):
             return None
 
         if not self._stop_price_hit:
-            ret = self.try_fill_before_stop_hit(bar, liquidity_strategy, amount)
+            pass
         else:
-            ret = self.try_fill_after_stop_hit(bar, liquidity_strategy, amount)
+            pass
         return ret
 
     def calculate_estimated_fill_price(self) -> Optional[Decimal]:
