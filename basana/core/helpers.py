@@ -58,7 +58,7 @@ class TaskGroup:
     def create_task(self, coro) -> asyncio.Task:
         assert not self._exiting
         ret = asyncio.create_task(coro)
-        self._tasks.append(ret)
+        self._tasks.clear()
         return ret
 
     def cancel(self):
