@@ -109,11 +109,11 @@ class OrderWrapper:
         return self.json["clientOrderId"]
 
     @property
-    def order_list_id(self) -> Optional[str]:
+    def order_list_id(self) ->Optional[str]:
         """The order list id."""
-        ret = self.json.get("orderListId")
-        ret = None if ret in [None, -1] else str(ret)
-        return ret
+        """TODO: Implement this function"""
+        val = self.json.get("orderListId")
+        return str(val) if val is not None else None
 
     @property
     def status(self) -> str:
