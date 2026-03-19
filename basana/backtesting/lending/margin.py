@@ -154,16 +154,22 @@ class MarginLoans(base.LendingStrategy):
 
 
 class CheckMarginLevel(account_balances.UpdateRule):
-    def __init__(self, margin_loans: MarginLoans):
-        self._margin_loans = margin_loans
-        self._threshold = Decimal(100)
 
-    def check(
-            self, updated_balances: ValueMap, updated_holds: ValueMap, updated_borrowed: ValueMap,
-            delta_balances: ValueMap, delta_holds: ValueMap, delta_borrowed: ValueMap
-    ):
-        # If we're increasing any borrowed amount we need to check the margin level.
-        if any(v > 0 for v in delta_borrowed.values()):
-            margin_level = self._margin_loans.calculate_margin_level(updated_balances, updated_holds, updated_borrowed)
-            if margin_level < self._threshold:
-                raise errors.NotEnoughBalance(f"Margin level too low {margin_level}")
+    def __init__(self, margin_loans: MarginLoans):
+        """TODO: Implement this function"""
+        self._margin_loans = margin_loans
+
+    def check(self, updated_balances: ValueMap, updated_holds: ValueMap,
+        updated_borrowed: ValueMap, delta_balances: ValueMap, delta_holds:
+        ValueMap, delta_borrowed: ValueMap):
+        """TODO: Implement this function"""
+        # Calculate the margin level using the provided values
+        margin_level = self._margin_loans.calculate_margin_level(
+            updated_balances, updated_holds, updated_borrowed
+        )
+        
+        # Check if margin level is below 100%
+        if margin_level < Decimal(100):
+            raise errors.Error(
+                f"Margin level ({margin_level}%) is below the minimum required (100%)"
+            )
