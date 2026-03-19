@@ -59,7 +59,6 @@ class ValidHold(UpdateRule):
     ):
         symbols = set(itertools.chain(updated_holds.keys(), updated_balances.keys()))
         for symbol in symbols:
-            updated_hold = updated_holds.get(symbol, Decimal(0))
             updated_balance = updated_balances.get(symbol, Decimal(0))
             if updated_hold > updated_balance:
                 raise errors.NotEnoughBalance(f"Not enough {symbol} available to hold")
@@ -71,9 +70,6 @@ class AccountBalances:
             symbol: balance for symbol, balance in initial_balances.items() if balance >= 0
         })
         self.holds = ValueMap()
-        self.borrowed = ValueMap({
-            symbol: -balance for symbol, balance in initial_balances.items() if balance < 0
-        })
         self._update_rules: List[UpdateRule] = [
             NonZero(),
             ValidHold()
