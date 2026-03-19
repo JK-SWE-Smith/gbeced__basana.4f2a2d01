@@ -190,9 +190,6 @@ class OrderManager:
             symbol: self._ctx.account_balances.get_available_balance(symbol) - required_amount
             for symbol, required_amount in required_balances.items()
         }
-        balances_short = {
-            symbol: -amount for symbol, amount in post_hold.items() if amount < Decimal(0)
-        }
 
         loan_ids: List[str] = []
         try:
@@ -212,6 +209,9 @@ class OrderManager:
                 logger.debug(logs.StructuredMessage("Canceling loan", order_id=order.id, loan_id=loan_id))
                 self._ctx.loan_mgr.cancel_loan(loan_id)
             raise
+        balances_short = {
+            symbol: -amount for symbol, amount in post_hold.items() if amount < Decimal(0)
+        }
 
         # Add loans to order.
         for loan_id in loan_ids:
