@@ -27,10 +27,10 @@ from basana.external.bitstamp import config, helpers
 
 
 class Error(Exception):
+
     def __init__(self, msg: str, resp: aiohttp.ClientResponse, json_response):
         super().__init__(msg)
-        self.status = resp.status
-        self.reason = resp.reason
+        self.resp = resp
         self.json_response = json_response
 
 
