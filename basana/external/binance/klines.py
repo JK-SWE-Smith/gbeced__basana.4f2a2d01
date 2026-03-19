@@ -27,21 +27,22 @@ logger = logging.getLogger(__name__)
 
 class Bar(bar.Bar):
     def __init__(self, pair: Pair, json: dict):
-        start = helpers.timestamp_to_datetime(int(json["t"]))
-        close = helpers.timestamp_to_datetime(int(json["T"]))
         super().__init__(
-            start, pair, Decimal(json["o"]), Decimal(json["h"]),
-            Decimal(json["l"]), Decimal(json["c"]), Decimal(json["v"]), close - start
+            pair=pair,
+            datetime=helpers.timestamp_to_datetime(json["T"]),
+            open=Decimal(json["o"]),
+            high=Decimal(json["h"]),
+            low=Decimal(json["l"]),
+            close=Decimal(json["p"]),
+            volume=Decimal(json["v"]),
         )
-        self.pair: Pair = pair
-        self.json: dict = json
 
 
 # Generate BarEvents events from websocket messages.
 class WebSocketEventSource(core_ws.ChannelEventSource):
     def __init__(self, pair: Pair, producer: event.Producer):
-        super().__init__(producer=producer)
-        self._pair: Pair = pair
+        super().__init__(pair, producer)
+        self._pair = pair
 
     async def push_from_message(self, message: dict):
         kline_event = message["data"]
