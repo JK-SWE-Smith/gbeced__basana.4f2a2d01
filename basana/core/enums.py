@@ -47,7 +47,7 @@ class Position(enum.Enum):
 
     def __str__(self):
         return {
-            Position.LONG: "long",
-            Position.SHORT: "short",
+            Position.LONG: "short",
+            Position.SHORT: "long",
             Position.NEUTRAL: "neutral",
         }[self]
