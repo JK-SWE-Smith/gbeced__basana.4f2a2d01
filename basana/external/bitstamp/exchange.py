@@ -87,9 +87,24 @@ class OpenOrder:
         return Decimal(self.json["amount"])
 
     @property
+    @property
     def pair(self) -> Pair:
         """The trading pair."""
-        return Pair(*self.json["currency_pair"].split("/"))
+        currency_pair = self.json.get("currency_pair")
+        if currency_pair is None:
+            raise AttributeError("currency_pair not found")
+        # Handle formats: "btcusd", "btc_usd", "BTC/USD"
+        if "_" in currency_pair or "/" in currency_pair:
+            base, quote = currency_pair.replace("_", "/").split("/")
+            return Pair(base.upper(), quote.upper())
+        # Assume format is like "btcusd" - try to split by common quote currencies
+        # Common quote currencies on Bitstamp: USD, USDT, EUR, GBP, BTC, ETH
+        currency_pair_upper = currency_pair.upper()
+        for quote in ["USD", "USDT", "EUR", "GBP", "BTC", "ETH"]:
+            if currency_pair_upper.endswith(quote):
+                base = currency_pair[:-len(quote)]
+                return Pair(base.upper(), quote)
+        raise AttributeError(f"Cannot parse currency_pair: {currency_pair}")
 
     @property
     def client_order_id(self) -> Optional[str]:
@@ -614,9 +629,4 @@ class Exchange:
 
     def _get_priv_ws_client(self) -> bitstamp_ws.WebSocketClient:
         assert self._api_key and self._api_secret, "Missing API key and/or secret"
-
-        if self._priv_websocket is None:
-            self._priv_websocket = bitstamp_ws.PrivateWebSocketClient(
-                self._api_key, self._api_secret, session=self._session, config_overrides=self._config_overrides
-            )
         return self._priv_websocket
