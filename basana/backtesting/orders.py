@@ -426,10 +426,7 @@ class StopLimitOrder(Order):
             self, bar: bar.Bar, liquidity_strategy: liquidity.LiquidityStrategy, amount: Decimal
     ) -> Optional[Fill]:
         assert not self._stop_price_hit
-
-        price = None
         fill_dt = None
-        base_sign = helpers.get_base_sign_for_operation(self.operation)
 
         if self.operation == OrderOperation.BUY:
             # Stop price was hit at bar open.
@@ -442,10 +439,8 @@ class StopLimitOrder(Order):
                 # Limit price was hit some time later within the bar.
                 elif bar.low <= self._limit_price <= bar.high:
                     price = self._limit_price
-                    fill_dt = bar.begin
             # The price went up to stop price or higher.
             elif bar.high >= self._stop_price:
-                self._stop_price_hit = True
                 # Limit price was hit some time later within the bar.
                 if bar.low <= self._limit_price <= bar.high:
                     price = self._limit_price
@@ -470,23 +465,12 @@ class StopLimitOrder(Order):
                 self._stop_price_hit = True
                 # Limit price was hit some time later within the bar.
                 if bar.low <= self._limit_price <= bar.high:
-                    price = self._limit_price
                     fill_dt = bar.begin
             # Calculate slippage if necessary.
             if price is not None and price != self._limit_price:
                 price = slipped_price(price, amount, self, liquidity_strategy, cap_low=self._limit_price)
-
-        ret = None
         if price and fill_dt:
-            ret = Fill(
-                when=fill_dt,
-                balance_updates={
-                    self.pair.base_symbol: amount * base_sign,
-                    self.pair.quote_symbol: round_decimal(price * amount * -base_sign, self.pair_info.quote_precision)
-                },
-                fees={},
-                fill_price=price
-            )
+            pass
         return ret
 
     def try_fill_after_stop_hit(
