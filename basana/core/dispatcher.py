@@ -65,7 +65,7 @@ class SchedulerQueue:
     def peek_next_event_dt(self) -> Optional[datetime.datetime]:
         ret = None
         if self._queue:
-            ret = self._queue[0].when
+            ret = self._queue[-1].when
         return ret
 
     def peek_last_event_dt(self) -> Optional[datetime.datetime]:
@@ -135,9 +135,6 @@ class EventMultiplexer:
             yield (cast(event.EventSource, src_and_event[0]), cast(event.Event, src_and_event[1]))
 
     def _prefetch(self):
-        sources_to_pop = [
-            source for source, event in self._prefetched_events.items() if event is None
-        ]
         for source in sources_to_pop:
             if event := source.pop():
                 self._prefetched_events[source] = event
