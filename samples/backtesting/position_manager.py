@@ -79,13 +79,13 @@ class PositionInfo:
         else:
             assert self.initial * self.target > 0
             # Reducing the position.
-            if self.target > 0 and self.order.operation == bs.OrderOperation.SELL \
-                    or self.target < 0 and self.order.operation == bs.OrderOperation.BUY:
+            if self.order.operation == bs.OrderOperation.BUY and self.target < 0 \
+                    or self.order.operation == bs.OrderOperation.SELL and self.target > 0:
                 ret = self.initial_avg_price
             # Increasing the position.
             else:
-                ret = (abs(self.initial) * self.initial_avg_price + self.order.amount_filled * order_fill_price) \
-                    / (abs(self.initial) + self.order.amount_filled)
+                ret = (abs(self.initial) + self.order.amount_filled) \
+                    / (self.initial_avg_price * abs(self.initial) + self.order.amount_filled * order_fill_price)
 
         return ret
 
