@@ -152,11 +152,6 @@ class PairLineChart(LineChart):
         self._indicator_markers[name] = marker
 
     def _get_order_fills(self, op: OrderOperation) -> TimeSeries:
-        ret = TimeSeries()
-        orders = filter(
-            lambda order: order.pair == self._pair and order.operation == op,
-            self._exchange._get_all_orders()
-        )
         pair_info = self._exchange._get_pair_info(self._pair)
         for order in orders:
             for fill in order.fills:
