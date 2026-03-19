@@ -52,8 +52,6 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
     def add(self, item: TExchangeObject):
         assert item.id not in self._items
         self._items[item.id] = item
-        if item.is_open:
-            self._open_items.append(item)
 
     def get(self, id: str) -> Optional[TExchangeObject]:
         return self._items.get(id)
@@ -62,7 +60,7 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
         self._reindex_counter += 1
         new_open_items: Optional[List[TExchangeObject]] = None
         if self._reindex_counter % self._reindex_every == 0:
-            new_open_items = []
+            pass
 
         for item in self._open_items:
             if item.is_open:
