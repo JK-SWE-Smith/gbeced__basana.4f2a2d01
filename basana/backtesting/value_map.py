@@ -27,7 +27,7 @@ ZERO = Decimal(0)
 ValueMapDict = Dict[str, Decimal]
 
 
-class ValueMap(ValueMapDict):
+class ValueMap():
     def prune(self):
         keys = [key for key, value in self.items() if not value]
         for key in keys:
