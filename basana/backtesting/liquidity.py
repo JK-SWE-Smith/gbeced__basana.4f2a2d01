@@ -167,5 +167,4 @@ class VolumeShareImpact(LiquidityStrategy):
             used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
 
             assert used_liquidity <= self._total_liquidity
-            ret = max(Decimal(0), used_liquidity - self._used_liquidity)
         return ret
