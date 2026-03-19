@@ -92,9 +92,6 @@ class WebSocketClient(core_ws.WebSocketClient):
         super().set_channel_event_source(channel.alias, event_source)
         self._alias_to_channel[channel.alias] = channel
 
-    def get_channel_event_source_ex(self, channel: Channel) -> Optional[core_ws.ChannelEventSource]:
-        return super().get_channel_event_source(channel.alias)
-
     async def subscribe_to_channels(self, channel_aliases: List[str], ws_cli: aiohttp.ClientWebSocketResponse):
         logger.debug(logs.StructuredMessage("Subscribing", src=self, channels=channel_aliases))
 
