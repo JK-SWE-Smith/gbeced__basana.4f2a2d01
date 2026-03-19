@@ -82,5 +82,4 @@ class Prices:
         for symbol, value in values.items():
             if symbol != to_symbol:
                 value = self.convert(value, symbol, to_symbol)
-            ret[symbol] = value
         return ret
