@@ -72,121 +72,112 @@ class LineChart(metaclass=abc.ABCMeta):
 
 
 class PairLineChart(LineChart):
-    def __init__(self, pair: Pair, include_buys: bool, include_sells: bool, candlesticks: bool, exchange: Exchange):
+
+    def __init__(self, pair: Pair, include_buys: bool, include_sells: bool,
+        candlesticks: bool, exchange: Exchange):
         self._pair = pair
         self._include_buys = include_buys
         self._include_sells = include_sells
         self._candlesticks = candlesticks
         self._exchange = exchange
-        self._indicators: Dict[str, Tuple[ChartDataPointFn, TimeSeries]] = {}
-        self._indicator_markers: Dict[str, Any] = {}
-        self.buy_marker_size = 10
-        self.sell_marker_size = 10
-        if self._candlesticks:
-            self._open_values = TimeSeries()
-            self._high_values = TimeSeries()
-            self._low_values = TimeSeries()
+
+        # Time series for OHLC data
+        self._open_values = TimeSeries()
+        self._high_values = TimeSeries()
+        self._low_values = TimeSeries()
         self._close_values = TimeSeries()
 
-        exchange.subscribe_to_bar_events(pair, self._on_bar_event)
+        # Indicators: name -> (get_data_point, TimeSeries)
+        self._indicators = {}
+
+        # Subscribe to bar events
+        exchange._get_dispatcher().subscribe(bar.BarEvent, self._on_bar_event)
 
     def get_title(self) -> str:
         return str(self._pair)
 
     def add_traces(self, figure: go.Figure, row: int):
+        # Add candlesticks if enabled
         if self._candlesticks:
-            # Add a trace with the OHLC values.
-            open_values = list(self._open_values.get_x_y())
-            high_values = list(self._high_values.get_x_y())
-            low_values = list(self._low_values.get_x_y())
-            close_values = list(self._close_values.get_x_y())
+            x, open_vals, high_vals, low_vals, close_vals = [], [], [], [], []
+            # Sort by datetime to maintain order
+            all_dts = set(self._open_values._values.keys()) | set(self._close_values._values.keys())
+            for dt in sorted(all_dts):
+                open_val = self._open_values._values.get(dt)
+                high_val = self._high_values._values.get(dt)
+                low_val = self._low_values._values.get(dt)
+                close_val = self._close_values._values.get(dt)
+                if all(v is not None for v in [open_val, high_val, low_val, close_val]):
+                    x.append(dt)
+                    open_vals.append(open_val)
+                    high_vals.append(high_val)
+                    low_vals.append(low_val)
+                    close_vals.append(close_val)
             figure.add_trace(
                 go.Candlestick(
-                    x=open_values[0], open=open_values[1], high=high_values[1], low=low_values[1],
-                    close=close_values[1], name=str(self._pair), xperiodalignment="start"
+                    x=x,
+                    open=open_vals,
+                    high=high_vals,
+                    low=low_vals,
+                    close=close_vals,
+                    name=str(self._pair)
                 ),
                 row=row, col=1
             )
         else:
-            # Add a trace just with the closing values.
+            # Just add the close values
             x, y = self._close_values.get_x_y()
-            figure.add_trace(go.Scatter(x=x, y=y, name=str(self._pair)), row=row, col=1)
+            figure.add_trace(
+                go.Scatter(x=x, y=y, name=f"{self._pair} close"),
+                row=row, col=1
+            )
 
-        # Add a trace with buy prices.
+        # Add buy markers
         if self._include_buys:
             x, y = self._get_order_fills(OrderOperation.BUY).get_x_y()
-            figure.add_trace(
-                go.Scatter(
-                    x=x, y=y, name="Buy", mode="markers",
-                    marker=dict(symbol="arrow-up", color="green", size=self.buy_marker_size)
-                ),
-                row=row, col=1
-            )
+            if x:
+                figure.add_trace(
+                    go.Scatter(x=x, y=y, name="Buys", mode="markers", marker=dict(color="green", symbol="triangle-up")),
+                    row=row, col=1
+                )
 
-        # Add a trace with sell prices.
+        # Add sell markers
         if self._include_sells:
             x, y = self._get_order_fills(OrderOperation.SELL).get_x_y()
-            figure.add_trace(
-                go.Scatter(
-                    x=x, y=y, name="Sell", mode="markers",
-                    marker=dict(symbol="arrow-down", color="red", size=self.sell_marker_size)
-                ),
-                row=row, col=1
-            )
+            if x:
+                figure.add_trace(
+                    go.Scatter(x=x, y=y, name="Sells", mode="markers", marker=dict(color="red", symbol="triangle-down")),
+                    row=row, col=1
+                )
 
-        # Add one trace per indicator.
+        # Add indicators
         for name, (_, ts) in self._indicators.items():
-            # Check if a custom marker was set.
-            extra_kwargs = {}
-            marker = self._indicator_markers[name]
-            if marker:
-                extra_kwargs["mode"] = "markers"
-                extra_kwargs["marker"] = marker
-
             x, y = ts.get_x_y()
-            figure.add_trace(go.Scatter(x=x, y=y, name=name, **extra_kwargs), row=row, col=1)
+            if x:
+                figure.add_trace(go.Scatter(x=x, y=y, name=name), row=row, col=1)
 
     def add_indicator(self, name: str, get_data_point: ChartDataPointFn, marker: dict = {}):
-        assert name not in self._indicators
         self._indicators[name] = (get_data_point, TimeSeries())
-        self._indicator_markers[name] = marker
 
     def _get_order_fills(self, op: OrderOperation) -> TimeSeries:
-        ret = TimeSeries()
-        orders = filter(
-            lambda order: order.pair == self._pair and order.operation == op,
-            self._exchange._get_all_orders()
-        )
-        pair_info = self._exchange._get_pair_info(self._pair)
-        for order in orders:
-            for fill in order.fills:
-                base_amount = fill.balance_updates[order.pair.base_symbol]
-                quote_amount = fill.balance_updates[order.pair.quote_symbol]
-                price = -helpers.truncate_decimal(quote_amount / base_amount, pair_info.quote_precision)
-                ret.add_value(fill.when, price)
-        return ret
-
-    async def _on_bar_event(self, bar_event: bar.BarEvent):
-        bar = bar_event.bar
-        dt = bar.begin
-        # Add the values to the main time series.
-        if self._candlesticks:
-            self._open_values.add_value(dt, bar.open)
-            self._high_values.add_value(dt, bar.high)
-            self._low_values.add_value(dt, bar.low)
-        self._close_values.add_value(dt, bar.close)
-
-        # Add the custom indicator values.
-        for get_data_point, ts in self._indicators.values():
-            indicator_value = get_data_point(dt)
-            if indicator_value is not None:
-                ts.add_value(dt, indicator_value)
+        ts = TimeSeries()
+        # Get position for this pair
+        position = self._exchange.get_position(self._pair)
+        # Get the sequence of trades/closes based on operation
+        if op == OrderOperation.BUY:
+            seq = position._closed_trades_buys
+        else:
+            seq = position._closed_trades_sells
+        # Build time series from the sequence
+        for trade in seq:
+            ts.add_value(trade.date, trade.price)
+        return ts
 
 
 class AccountBalanceLineChart(LineChart):
     def __init__(self, symbol: str, exchange: Exchange):
-        self._symbol = symbol
-        self._exchange = exchange
+        self._exchange = symbol
+        self._symbol = exchange
         self._ts = TimeSeries()
 
         # Initially I thought of having the exchange emit an event when any balance got updated, but I then realized
