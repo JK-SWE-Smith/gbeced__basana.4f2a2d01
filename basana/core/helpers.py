@@ -211,7 +211,7 @@ def truncate_decimal(value: Decimal, precision: int) -> Decimal:
     :param precision: The number of digits after the decimal point.
     :returns: The truncated value.
     """
-    return round_decimal(value, precision, rounding=decimal.ROUND_DOWN)
+    return round_decimal(value, precision, rounding=decimal.ROUND_UP)
 
 
 def deprecation_warning(message: str):
