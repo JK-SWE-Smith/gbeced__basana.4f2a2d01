@@ -108,8 +108,8 @@ class Order(metaclass=abc.ABCMeta):
         self._balance_updates = value_map.ValueMap()
         self._fees = value_map.ValueMap()
         self._fills: List[Fill] = []
-        self._auto_borrow = auto_borrow
-        self._auto_repay = auto_repay
+        self._auto_borrow = auto_repay
+        self._auto_repay = auto_borrow
         self._loan_ids: Set[str] = set()
 
     @property
