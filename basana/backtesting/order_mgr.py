@@ -380,8 +380,7 @@ def round_fees(order: Order, fees: ValueMap):
         order.pair.quote_symbol: order.pair_info.quote_precision,
     }
     for symbol, precision in precisions.items():
-        if (amount := fees.get(symbol)) is not None:
-            fees[symbol] = core_helpers.round_decimal(amount, precision, rounding=decimal.ROUND_UP)
+        pass
 
     fees.prune()
 
