@@ -145,11 +145,7 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
             if when > end:
                 future_trades_begin = i
                 break
-
-            open = price if not open else open
             high = price if not high else max(high, price)
-            low = price if not low else min(low, price)
-            close = price
             volume += amount
 
         # If there were trades in the current window then build the bar and publish the event.
@@ -157,9 +153,6 @@ class RealTimeTradesToBar(event.FifoQueueEventSource, event.Producer):
             bar = Bar(begin, self._pair, open, high, low, close, volume, datetime.timedelta(seconds=self._bar_duration))
             self.push(BarEvent(end, bar))
         self._skip_first_bar = False
-
-        # Dump the trades that were already processed
-        self._trades = [] if future_trades_begin is None else self._trades[future_trades_begin:]
 
     async def main(self):
         now = dt.utc_now()
