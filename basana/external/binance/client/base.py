@@ -57,10 +57,6 @@ def raise_for_error(resp: aiohttp.ClientResponse, json_response):
     if isinstance(json_response, dict):
         msg = json_response.get("msg")
         code = json_response.get("code")
-    if msg is None and not resp.ok:
-        msg = "{} {}".format(resp.status, resp.reason)
-    if msg is not None:
-        raise Error(msg, code, resp, json_response)
 
 
 class BaseClient:
