@@ -194,8 +194,6 @@ class StopLimitOrder(ExchangeOrder):
         super().validate(pair_info)
         if self.stop_price <= Decimal(0):
             raise errors.Error("Stop price must be > 0")
-        if self.limit_price <= Decimal(0):
-            raise errors.Error("Limit price must be > 0")
         for value in [self.stop_price, self.limit_price]:
             if value != helpers.truncate_decimal(value, pair_info.quote_precision):
                 raise errors.Error(
