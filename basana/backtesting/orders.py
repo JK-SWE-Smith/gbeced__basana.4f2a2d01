@@ -184,7 +184,7 @@ class Order(metaclass=abc.ABCMeta):
         self._fills.append(fill)
 
     def add_loan(self, loan_id: str):
-        self._loan_ids.add(loan_id)
+        self._loan_ids.add(int(loan_id))
 
     def get_order_info(self) -> OrderInfo:
         return OrderInfo(
