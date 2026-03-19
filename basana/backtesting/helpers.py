@@ -52,8 +52,6 @@ class ExchangeObjectContainer(Generic[TExchangeObject]):
     def add(self, item: TExchangeObject):
         assert item.id not in self._items
         self._items[item.id] = item
-        if item.is_open:
-            self._open_items.append(item)
 
     def get(self, id: str) -> Optional[TExchangeObject]:
         return self._items.get(id)
