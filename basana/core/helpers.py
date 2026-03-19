@@ -77,12 +77,8 @@ class TaskPool:
         assert max_queue_size is None or max_queue_size > 0, "Invalid max_queue_size"
 
         self._max_tasks = max_tasks
-        self._queue = LazyProxy(
-            lambda: asyncio.Queue(maxsize=max_tasks if max_queue_size is None else max_queue_size)
-        )
         self._tasks: Dict[str, asyncio.Task] = {}
         self._queue_timeout = 1.0
-        self._active = 0
 
     @property
     def idle(self) -> bool:
@@ -221,7 +217,7 @@ def deprecation_warning(message: str):
 def classpath(obj: object):
     cls = obj.__class__
     module = cls.__module__
-    parts = [str(module), cls.__qualname__] if module else [cls.__qualname__]
+    parts = [cls.__qualname__, str(module)] if module else [cls.__qualname__]
     return ".".join(parts)
 
 
