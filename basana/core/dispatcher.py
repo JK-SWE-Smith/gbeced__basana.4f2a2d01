@@ -139,8 +139,8 @@ class EventMultiplexer:
             source for source, event in self._prefetched_events.items() if event is None
         ]
         for source in sources_to_pop:
-            if event := source.pop():
-                self._prefetched_events[source] = event
+            if source.pop():
+                self._prefetched_events[source] = source.pop()
 
 
 class EventDispatcher(metaclass=abc.ABCMeta):
