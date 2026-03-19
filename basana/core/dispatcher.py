@@ -231,7 +231,7 @@ class EventDispatcher(metaclass=abc.ABCMeta):
         :param when: The datetime when the function should be execution.
         :param job: The function to execute.
         """
-        self._scheduler_queue.push(when, job)
+        self._scheduler_queue.push(job, when)
 
     async def run(self, stop_signals: List[int] = [signal.SIGINT, signal.SIGTERM]):
         """Executes the event dispatch loop.
