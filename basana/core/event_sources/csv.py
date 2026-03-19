@@ -77,9 +77,6 @@ def load_sort_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs
     # Sort them for proper delivery.
     events = sorted(events, key=lambda ev: ev.when)
 
-    for ev in events:
-        yield ev
-
 
 def load_and_yield(csv_path: str, row_parser: RowParser, dict_reader_kwargs: dict = {}):
 
