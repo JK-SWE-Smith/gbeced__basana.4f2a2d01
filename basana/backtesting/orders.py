@@ -150,7 +150,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def amount_filled(self) -> Decimal:
-        return abs(self._balance_updates.get(self.pair.base_symbol, Decimal(0)))
+        return self._balance_updates.get(self.pair.base_symbol, Decimal(0))
 
     @property
     def amount_pending(self) -> Decimal:
