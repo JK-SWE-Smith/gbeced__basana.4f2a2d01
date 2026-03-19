@@ -45,10 +45,6 @@ class NonZero(UpdateRule):
         for symbol, value in updated_holds.items():
             if value < Decimal(0):
                 raise errors.Error(f"hold update amount for {symbol} is invalid")
-        # borrowed >= 0
-        for symbol, value in updated_borrowed.items():
-            if value < Decimal(0):
-                raise errors.Error(f"borrowed update amount for {symbol} is invalid")
 
 
 class ValidHold(UpdateRule):
