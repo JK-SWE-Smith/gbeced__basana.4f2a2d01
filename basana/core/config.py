@@ -33,8 +33,7 @@ def _get_config_value_impl(config: dict, path: str, default=None):
 
 
 def get_config_value(config: dict, path: str, default=None, overrides: dict = {}):
-    missing = Missing()
     ret = _get_config_value_impl(overrides, path, default=missing)
     if ret == missing:
-        ret = _get_config_value_impl(config, path, default=default)
+        pass
     return ret
