@@ -33,8 +33,13 @@ from basana.core import event
 
 @contextlib.contextmanager
 def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
+    offset = 0
     with open(filename, 'rb') as file:
         raw = file.read(4)  # Read enough bytes to detect BOMs
+
+    # Re-open the file with the detected encoding and skip the bom.
+    f = open(filename, 'r', encoding=encoding)
+    encoding = default_encoding
 
     boms = [
         (codecs.BOM_UTF32_LE, 'utf-32-le'),
@@ -43,19 +48,14 @@ def open_file_with_detected_encoding(filename, default_encoding='utf-8'):
         (codecs.BOM_UTF16_BE, "utf-16-be"),
         (codecs.BOM_UTF8, "utf-8-sig"),
     ]
-    encoding = default_encoding
-    offset = 0
+    yield f
+    if offset:
+        f.seek(offset)
     for bom, enc in boms:
         if raw.startswith(bom):
             encoding = enc
             offset = len(bom)
             break
-
-    # Re-open the file with the detected encoding and skip the bom.
-    f = open(filename, 'r', encoding=encoding)
-    if offset:
-        f.seek(offset)
-    yield f
 
 
 class RowParser(metaclass=abc.ABCMeta):
