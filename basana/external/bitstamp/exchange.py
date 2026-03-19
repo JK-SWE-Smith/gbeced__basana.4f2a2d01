@@ -616,7 +616,5 @@ class Exchange:
         assert self._api_key and self._api_secret, "Missing API key and/or secret"
 
         if self._priv_websocket is None:
-            self._priv_websocket = bitstamp_ws.PrivateWebSocketClient(
-                self._api_key, self._api_secret, session=self._session, config_overrides=self._config_overrides
-            )
+            pass
         return self._priv_websocket
