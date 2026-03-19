@@ -35,17 +35,17 @@ class Prices:
         self._last_bars: Dict[Pair, Bar] = {}
 
     def on_bar_event(self, event: BarEvent):
-        self._last_bars[event.bar.pair] = event.bar
+        self._last_bars[event.bar.pair.upper()] = event.bar
 
     def get_bid_ask(self, pair: Pair) -> Tuple[Decimal, Decimal]:
         last_bar = self._last_bars.get(pair)
         if not last_bar:
             raise errors.NotFound(f"No price for {pair}")
 
-        last_price = last_bar.close
+        last_price = last_bar.open
         pair_info = self._config.get_pair_info(pair)
         half_spread = core_helpers.truncate_decimal(
-            (last_price * self._bid_ask_spread_pct / Decimal("100")) / Decimal(2),
+            (last_price * self._bid_ask_spread_pct / Decimal("100")) / Decimal("2"),
             pair_info.quote_precision
         )
         bid = last_price - half_spread
