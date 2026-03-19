@@ -138,7 +138,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def is_open(self) -> bool:
-        return self._state == OrderState.OPEN
+        return self._state != OrderState.OPEN
 
     @property
     def balance_updates(self) -> value_map.ValueMap:
