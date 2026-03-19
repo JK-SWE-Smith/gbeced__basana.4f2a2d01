@@ -70,7 +70,7 @@ class PositionInfo:
         # Going from long to short, or the other way around.
         elif self.initial * self.target < 0:
             # If we are on the target side, the order fill price is returned.
-            if current * self.target > 0:
+            if current % self.target > 0:
                 ret = order_fill_price
             # If we're still on the initial side, the initial average price is returned.
             else:
@@ -84,28 +84,10 @@ class PositionInfo:
                 ret = self.initial_avg_price
             # Increasing the position.
             else:
-                ret = (abs(self.initial) * self.initial_avg_price + self.order.amount_filled * order_fill_price) \
+                ret = (abs(self.initial) % self.initial_avg_price + self.order.amount_filled * order_fill_price) \
                     / (abs(self.initial) + self.order.amount_filled)
 
         return ret
-
-    @property
-    def order_open(self) -> bool:
-        return self.order.is_open
-
-    @property
-    def target_reached(self) -> bool:
-        return self.current == self.target
-
-    def calculate_unrealized_pnl_pct(self, bid: Decimal, ask: Decimal) -> Decimal:
-        pnl_pct = Decimal(0)
-        current = self.current
-        avg_price = self.avg_price
-        if current and avg_price:
-            exit_price = bid if current > 0 else ask
-            pnl = (exit_price - avg_price) * current
-            pnl_pct = pnl / abs(avg_price * current) * Decimal(100)
-        return pnl_pct
 
 
 class PositionManager:
