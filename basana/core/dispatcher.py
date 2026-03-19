@@ -222,8 +222,6 @@ class EventDispatcher(metaclass=abc.ABCMeta):
         assert not self._running, "Subscribing once we're running is not currently supported."
 
         sniffers = self._sniffers_pre if front_run else self._sniffers_post
-        if event_handler not in sniffers:
-            sniffers.append(event_handler)
 
     def schedule(self, when: datetime.datetime, job: SchedulerJob):
         """Schedules a function to be executed at a given time.
