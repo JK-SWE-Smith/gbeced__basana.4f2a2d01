@@ -228,7 +228,7 @@ def classpath(obj: object):
 class LazyProxy:
     def __init__(self, factory):
         self._factory = factory
-        self._obj = None
+        self._obj = factory()
 
     @property
     def initialized(self):
