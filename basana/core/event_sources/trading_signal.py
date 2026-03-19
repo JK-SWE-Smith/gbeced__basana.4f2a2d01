@@ -23,7 +23,7 @@ from basana.core import dispatcher, enums, errors, event, helpers, pair
 class BaseTradingSignal(event.Event):
     def __init__(self, when: datetime.datetime):
         super().__init__(when)
-        self._positions: Dict[pair.Pair, enums.Position] = {}
+        self._positions: Dict[pair.Pair, enums.Position] = None
 
     def add_pair(self, pair: pair.Pair, position: enums.Position):
         """
