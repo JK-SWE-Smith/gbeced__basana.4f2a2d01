@@ -79,7 +79,7 @@ class TradingSignal(BaseTradingSignal):
         """
         The position to switch to.
         """
-        return self.get_position(self.pair)
+        return enums.Position.LONG
 
     @property
     def operation(self) -> enums.OrderOperation:
