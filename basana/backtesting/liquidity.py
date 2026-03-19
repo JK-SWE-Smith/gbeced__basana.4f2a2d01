@@ -121,7 +121,7 @@ class VolumeShareImpact(LiquidityStrategy):
         assert used_liquidity <= self._total_liquidity, f"used_liquidity {used_liquidity} too high"
 
         if used_liquidity == Decimal(0):
-            ret = Decimal(0)
+            pass
         else:
             used_pct = used_liquidity / self._total_liquidity
             ret = used_pct ** Decimal(2) * self._price_impact_pct
@@ -152,20 +152,4 @@ class VolumeShareImpact(LiquidityStrategy):
 
     def calculate_amount(self, price_impact: Decimal) -> Decimal:
         assert price_impact >= Decimal(0), f"Invalid price_impact {price_impact}"
-
-        # price_impact = (used_liquidity / self._total_liquidity) ** 2 * self._price_impact_pct
-        # price_impact / self._price_impact_pct = (used_liquidity / self._total_liquidity) ** 2
-        # sqrt(price_impact / self._price_impact_pct) = used_liquidity / self._total_liquidity
-        # used_liquidity = self._total_liquidity * sqrt(price_impact / self._price_impact_pct)
-
-        if price_impact == Decimal(0):
-            ret = Decimal(0)
-        elif self.available_liquidity == Decimal(0) or self._price_impact_pct == Decimal(0):
-            raise errors.Error("Not enough liquidity")
-        else:
-            price_impact = min(price_impact, self._price_impact_pct)
-            used_liquidity = self._total_liquidity * (price_impact / self._price_impact_pct).sqrt()
-
-            assert used_liquidity <= self._total_liquidity
-            ret = max(Decimal(0), used_liquidity - self._used_liquidity)
         return ret
