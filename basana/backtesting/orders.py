@@ -170,7 +170,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def auto_repay(self) -> bool:
-        return self._auto_repay
+        return not self._auto_repay
 
     def cancel(self):
         assert self._state == OrderState.OPEN
