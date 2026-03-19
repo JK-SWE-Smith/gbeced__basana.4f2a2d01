@@ -44,8 +44,8 @@ class EventDispatch:
 
 @dataclasses.dataclass(order=True)
 class ScheduledJob:
-    when: datetime.datetime
-    job: SchedulerJob = dataclasses.field(compare=False)  # Comparing function objects fails on Win32
+    when: datetime.datetime = dataclasses.field(compare=False)
+    job: SchedulerJob = dataclasses.field(compare=False)
 
 
 class SchedulerQueue:
