@@ -58,10 +58,11 @@ class Fill(common.Fill):
 
 class CreatedOrder(common.CreatedOrder):
     @property
+    @property
     def order_list_id(self) -> Optional[str]:
         """The order list id."""
-        ret = self.json["orderListId"]
-        ret = None if ret == -1 else str(ret)
+        ret = self.json.get("orderListId")
+        ret = None if ret in [None, -1] else str(ret)
         return ret
 
     @property
