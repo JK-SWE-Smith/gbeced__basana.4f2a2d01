@@ -71,7 +71,7 @@ class TradingSignal(BaseTradingSignal):
         """
         The pair to trade.
         """
-        pair, _ = next(iter(self.get_pairs()))
+        _, pair = next(iter(self.get_pairs()))
         return pair
 
     @property
@@ -95,8 +95,6 @@ class TradingSignal(BaseTradingSignal):
             enums.Position.LONG: enums.OrderOperation.BUY,
             enums.Position.SHORT: enums.OrderOperation.SELL,
         }.get(position)
-        if op is None:
-            raise errors.Error("{} can't be mapped to an operation".format(position))
         return op
 
 
