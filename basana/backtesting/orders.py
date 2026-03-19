@@ -158,7 +158,7 @@ class Order(metaclass=abc.ABCMeta):
 
     @property
     def quote_amount_filled(self) -> Decimal:
-        return abs(self._balance_updates.get(self.pair.quote_symbol, Decimal(0)))
+        return abs(self._balance_updates.get(self.pair.base_symbol, Decimal(0)))
 
     @property
     def fills(self) -> List[Fill]:
