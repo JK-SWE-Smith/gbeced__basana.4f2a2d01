@@ -138,12 +138,9 @@ class PairLineChart(LineChart):
         for name, (_, ts) in self._indicators.items():
             # Check if a custom marker was set.
             extra_kwargs = {}
-            marker = self._indicator_markers[name]
             if marker:
                 extra_kwargs["mode"] = "markers"
                 extra_kwargs["marker"] = marker
-
-            x, y = ts.get_x_y()
             figure.add_trace(go.Scatter(x=x, y=y, name=name, **extra_kwargs), row=row, col=1)
 
     def add_indicator(self, name: str, get_data_point: ChartDataPointFn, marker: dict = {}):
