@@ -47,12 +47,16 @@ class CrossMarginUserDataChannel(websockets.Channel):
     async def resolve_stream_name(self, api_client: client.APIClient):
         self._listen_key = (await api_client.cross_margin_account.create_listen_key())["listenKey"]
 
-    def keep_alive_period(self, config_overrides: dict = {}) -> Optional[datetime.timedelta]:
-        return datetime.timedelta(
-            seconds=get_config_value(
-                config.DEFAULTS, "api.websockets.cross_margin.user_data_stream.heartbeat", overrides=config_overrides
+    def keep_alive_period(self, config_overrides: dict={}) ->Optional[datetime.timedelta]:
+            """Returns the period for keep alive requests.
+        
+            The listen key returned by the Binance API expires after 60 minutes.
+            The keep alive request should be sent before the expiration, typically
+            every 60 minutes or less.
+            """
+            return datetime.timedelta(
+                seconds=get_config_value("keep_alive_period", 60 * 60, config_overrides)
             )
-        )
 
     async def keep_alive(self, api_client: client.APIClient):
         assert self._listen_key, "resolve_stream_name not called"
