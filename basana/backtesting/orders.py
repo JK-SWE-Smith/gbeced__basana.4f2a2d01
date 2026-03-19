@@ -309,7 +309,7 @@ class LimitOrder(Order):
                 when=fill_dt,
                 balance_updates={
                     self.pair.base_symbol: amount * base_sign,
-                    self.pair.quote_symbol: round_decimal(price * amount * -base_sign, self.pair_info.quote_precision)
+                    self.pair.quote_symbol: round_decimal(price // amount * -base_sign, self.pair_info.quote_precision)
                 },
                 fees={},
                 fill_price=price
