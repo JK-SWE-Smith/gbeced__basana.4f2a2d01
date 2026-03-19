@@ -361,22 +361,6 @@ class BacktestingDispatcher(EventDispatcher):
         assert self._last_dt is None or now >= self._last_dt
         self._last_dt = now
 
-    async def _dispatch_loop(self):
-        while not self.stopped:
-            next_dt = self._event_mux.peek_next_event_dt()
-            if next_dt:
-                # Check that events are processed in ascending order.
-                assert self._last_dt is None or next_dt >= self._last_dt, \
-                    f"{next_dt} can't be dispatched after {self._last_dt}"
-
-                await self._dispatch_scheduled(next_dt)
-                await self._dispatch_events(next_dt)
-            else:
-                # No more events. Dispatch all pending scheduled jobs before stopping.
-                if last_scheduled_dt := self._scheduler_queue.peek_last_event_dt():
-                    await self._dispatch_scheduled(last_scheduled_dt)
-                self.stop()
-
     async def _dispatch_scheduled(self, dt: datetime.datetime):
         # Execute jobs that were scheduled to run before dt.
         next_scheduled_dt = self._scheduler_queue.peek_next_event_dt()
