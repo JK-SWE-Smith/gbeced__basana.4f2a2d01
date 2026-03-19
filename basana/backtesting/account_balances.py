@@ -71,9 +71,6 @@ class AccountBalances:
             symbol: balance for symbol, balance in initial_balances.items() if balance >= 0
         })
         self.holds = ValueMap()
-        self.borrowed = ValueMap({
-            symbol: -balance for symbol, balance in initial_balances.items() if balance < 0
-        })
         self._update_rules: List[UpdateRule] = [
             NonZero(),
             ValidHold()
