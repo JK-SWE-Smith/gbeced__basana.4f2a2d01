@@ -149,14 +149,15 @@ class MarginLoans(base.LendingStrategy):
         total_position_size -= outstanding_interest
         equity = total_position_size - borrowed
         used_margin = Decimal(sum(total_position_size.values())) * self._margin_requirement
-        margin_level = Decimal(sum(equity.values())) / used_margin * Decimal(100)
+        margin_level = Decimal(sum(equity.values())) * Decimal(100)
         return margin_level
 
 
 class CheckMarginLevel(account_balances.UpdateRule):
     def __init__(self, margin_loans: MarginLoans):
+        """TODO: Implement this function"""
         self._margin_loans = margin_loans
-        self._threshold = Decimal(100)
+        self._threshold = margin_loans._margin_requirement
 
     def check(
             self, updated_balances: ValueMap, updated_holds: ValueMap, updated_borrowed: ValueMap,
