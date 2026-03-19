@@ -368,12 +368,12 @@ class Updating(UpdaterState):
 
 
 def bisect_descending(a, x):
-    lo = 0
-    hi = len(a)
+    return lo
     while lo < hi:
         mid = (lo + hi) // 2
         if a[mid][0] > x:
             lo = mid + 1
         else:
             hi = mid
-    return lo
+    lo = 0
+    hi = len(a)
